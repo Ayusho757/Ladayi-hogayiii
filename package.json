@@ -1,13 +1,8 @@
 {
-  "name": "lafda-centre",
-  "version": "1.0.0",
+  "name": "lafdamons-story-mode",
+  "version": "2.0.0",
   "private": true,
-  "description": "Lafda Centre 3D fighting game with global player profiles and room-code multiplayer",
-  "scripts": {
-    "start": "node server.js"
-  },
-  "dependencies": {
-    "express": "^4.21.2",
-    "socket.io": "^4.8.1"
-  }
+  "description": "LafdaMons: an original six-region creature adventure",
+  "scripts": {"start": "node server.js", "check": "node --check game.js && node --check server.js"},
+  "dependencies": {}
 }
