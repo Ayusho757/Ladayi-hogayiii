@@ -1,1 +1,39 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Lafda Centre</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body><div id="app"><div id="menu" class="screen"><div class="logo">LAFDA<span>CENTRE</span></div><p class="tag">ENTER THE ARENA. SETTLE THE LAFDA.</p><div class="panel"><label>PLAYER NAME</label><input id="username" maxlength="18" value="Ayusho"/><label>CHOOSE FIGHTER</label><div id="fighters" class="fighters"></div><div class="actions"><button id="cpuBtn" class="secondary">PRACTICE VS CPU</button><button id="localBtn" class="secondary">LOCAL 1V1</button></div><div class="room"><div><label>ONLINE MULTIPLAYER</label><p>Create a room or join a friend's six-character code.</p></div><button id="createBtn">CREATE ROOM</button><div class="join"><input id="roomCode" maxlength="6" placeholder="ROOM CODE"/><button id="joinBtn" class="secondary">JOIN</button></div><div id="roomStatus"></div><div id="lobbyPlayers"></div><button id="startBtn" class="hidden">START MATCH</button></div></div><div class="foot">HIGH-FIDELITY 3D ARENA • ONLINE ROOMS • PC KEYBOARD SUPPORT</div></div><div id="game" class="hidden"><canvas id="scene"></canvas><div class="hud"><div class="health"><div class="playername" id="p1name">PLAYER 1</div><div class="bar"><i id="hp1"></i></div></div><div class="round">ROUND 01 <small>BEST OF 3</small></div><div class="health right"><div class="playername" id="p2name">OPPONENT</div><div class="bar"><i id="hp2"></i></div></div></div><div id="fightMsg">FIGHT!</div><div class="controls"><div class="pad"><button data-move="left">◀</button><button data-move="up">▲</button><button data-move="down">▼</button><button data-move="right">▶</button></div><div class="attacks"><button data-attack="block">GUARD</button><button data-attack="kick">KICK</button><button data-attack="special" class="special">SPECIAL</button><button data-attack="punch">PUNCH</button></div></div><div class="keyhint">MOVE: WASD / ARROWS &nbsp; • &nbsp; PUNCH: SPACE &nbsp; • &nbsp; KICK: J &nbsp; • &nbsp; SPECIAL: K</div><button id="exitBtn" class="exit">EXIT</button></div></div><script src="/socket.io/socket.io.js"></script><script type="module" src="game.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Lafda Centre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <div id="menu" class="screen">
+    <div class="logo">LAFDA<span>CENTRE</span></div>
+    <p class="tag">ENTER THE ARENA. SETTLE THE LAFDA.</p>
+    <div class="panel">
+      <label for="username">CREATE YOUR GLOBAL PLAYER PROFILE</label>
+      <div class="profileRow"><input id="username" maxlength="18" autocomplete="nickname" placeholder="Choose a unique username"><button id="registerBtn">CREATE PROFILE</button></div>
+      <div id="profileStatus" class="profileStatus">Choose a username to receive your permanent player tag.</div>
+      <div id="profileCard" class="profileCard hidden"></div>
+      <label>CHOOSE FIGHTER</label><div id="fighters" class="fighters"></div>
+      <div class="actions"><button id="cpuBtn" class="secondary">PRACTICE VS CPU</button><button id="localBtn" class="secondary">LOCAL 1V1</button></div>
+      <div class="room">
+        <div><label>ONLINE MULTIPLAYER</label><p>Create a room or join a friend's six-character code.</p></div>
+        <button id="createBtn">CREATE ROOM</button>
+        <div class="join"><input id="roomCode" maxlength="6" placeholder="ROOM CODE" autocomplete="off"><button id="joinBtn" class="secondary">JOIN</button></div>
+        <div id="roomStatus"></div><div id="lobbyPlayers"></div><button id="startBtn" class="hidden">START MATCH</button>
+      </div>
+    </div>
+    <div class="foot">3D ARENA • GLOBAL PLAYER TAGS • ONLINE ROOMS</div>
+  </div>
+  <div id="game" class="hidden">
+    <canvas id="scene"></canvas>
+    <div class="hud"><div class="health"><div class="playername" id="p1name">PLAYER 1</div><div class="bar"><i id="hp1"></i></div></div><div class="round">ROUND 01<small>BEST OF 3</small></div><div class="health right"><div class="playername" id="p2name">OPPONENT</div><div class="bar"><i id="hp2"></i></div></div></div>
+    <div id="fightMsg">FIGHT!</div>
+    <div class="controls"><div class="pad"><button data-move="left">◀</button><button data-move="up">▲</button><button data-move="down">▼</button><button data-move="right">▶</button></div><div class="attacks"><button data-attack="block">GUARD</button><button data-attack="kick">KICK</button><button data-attack="special" class="special">SPECIAL</button><button data-attack="punch">PUNCH</button></div></div>
+    <div class="keyhint">MOVE: WASD / ARROWS • PUNCH: SPACE • KICK: J • SPECIAL: K • GUARD: HOLD SHIFT</div><button id="exitBtn" class="exit">EXIT</button>
+  </div>
+</div>
+<script src="/socket.io/socket.io.js"></script><script type="module" src="game.js"></script>
+</body></html>
