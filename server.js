@@ -24,6 +24,6 @@ const server=http.createServer((req,res)=>{
   if(req.method!=='GET'&&req.method!=='HEAD')return send(res,405,{ok:false,error:'Method not allowed.'});
   let pathname=decodeURIComponent(url.pathname);if(pathname==='/')pathname='/index.html';
   const file=path.resolve(root,'.'+pathname);if(!file.startsWith(root+path.sep)&&file!==path.join(root,'index.html'))return send(res,403,'Forbidden','text/plain');
-  fs.readFile(file,(err,bytes)=>{if(err)return send(res,404,'Not found','text/plain; charset=utf-8');res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream'});if(req.method==='HEAD')return res.end();res.end(bytes);});
+  fs.readFile(file,(err,bytes)=>{if(err)return send(res,404,'Not found','text/plain; charset=utf-8');res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':/\.(html|js|css)$/.test(file)?'no-store, no-cache, must-revalidate':'public, max-age=3600'});if(req.method==='HEAD')return res.end();res.end(bytes);});
 });
 const port=process.env.PORT||3000;server.listen(port,()=>console.log(`LafdaMons running on ${port}`));
