@@ -2,38 +2,46 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Lafda Centre</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<title>LafdaMons — Story of Six Regions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="app">
-  <div id="menu" class="screen">
-    <div class="logo">LAFDA<span>CENTRE</span></div>
-    <p class="tag">ENTER THE ARENA. SETTLE THE LAFDA.</p>
-    <div class="panel">
-      <label for="username">CREATE YOUR GLOBAL PLAYER PROFILE</label>
-      <div class="profileRow"><input id="username" maxlength="18" autocomplete="nickname" placeholder="Choose a unique username"><button id="registerBtn">CREATE PROFILE</button></div>
-      <div id="profileStatus" class="profileStatus">Choose a username to receive your permanent player tag.</div>
-      <div id="profileCard" class="profileCard hidden"></div>
-      <label>CHOOSE FIGHTER</label><div id="fighters" class="fighters"></div>
-      <div class="actions"><button id="cpuBtn" class="secondary">PRACTICE VS CPU</button><button id="localBtn" class="secondary">LOCAL 1V1</button></div>
-      <div class="room">
-        <div><label>ONLINE MULTIPLAYER</label><p>Create a room or join a friend's six-character code.</p></div>
-        <button id="createBtn">CREATE ROOM</button>
-        <div class="join"><input id="roomCode" maxlength="6" placeholder="ROOM CODE" autocomplete="off"><button id="joinBtn" class="secondary">JOIN</button></div>
-        <div id="roomStatus"></div><div id="lobbyPlayers"></div><button id="startBtn" class="hidden">START MATCH</button>
+  <header class="topbar"><div class="brand"><span class="brand-mark">⚡</span><span>LAFDA<span class="brand-accent">MONS</span></span></div><div class="top-stats"><span>🪙 <b id="coins">0</b></span><span>🎟️ <b id="tickets">0</b></span><button id="profileBtn" class="icon-btn" aria-label="Profile">👤</button></div></header>
+  <main>
+    <section id="welcome" class="screen welcome">
+      <div class="hero-art"><div class="sun"></div><div class="skyline"><i></i><i></i><i></i><i></i><i></i></div><div class="road"></div><div class="hero-monsters"><span class="hero-creature fire">🐰</span><span class="hero-creature grass">🌳</span><span class="hero-creature water">🐟</span></div></div>
+      <div class="welcome-copy"><p class="eyebrow">A SIX-REGION ADVENTURE</p><h1>YOUR STORY.<br><em>YOUR LAFDAMONS.</em></h1><p>Explore strange places, meet unforgettable trainers and build your team.</p><button id="beginBtn" class="primary big">START ADVENTURE <span>➜</span></button><button id="continueBtn" class="text-btn hidden">Continue saved adventure</button></div>
+    </section>
+    <section id="starter" class="screen hidden">
+      <div class="section-heading"><p class="eyebrow">PROFESSOR BABA TILLU'S LAB</p><h2>Choose your first Lafdamon</h2><p>All three are Level 5. Pick carefully, trainer!</p></div>
+      <div id="starterCards" class="starter-grid"></div>
+      <div class="professor"><div class="prof-avatar">🧑‍🔬</div><div><b>Professor Baba Tillu</b><p id="profLine">Arre! Welcome, welcome! Choose your partner. Don't press random buttons in my lab!</p></div></div>
+    </section>
+    <section id="world" class="screen hidden">
+      <div class="world-head"><div><p class="eyebrow" id="regionIndex">REGION 1 OF 6</p><h2 id="regionName">Dholakpur 2100</h2><p id="regionDesc">A futuristic city of endless roads and skyscrapers.</p></div><button id="teamBtn" class="secondary">🧬 My team</button></div>
+      <div class="region-banner" id="regionBanner"><div class="banner-sun"></div><div class="banner-buildings"></div><div class="banner-label"><span>NOW EXPLORING</span><b id="bannerName">DHOLAKPUR 2100</b></div></div>
+      <div class="explore-layout">
+        <div class="map-panel"><div class="map-toolbar"><span>🧭 EXPLORE</span><span id="mapHint">Tap a nearby tile to walk</span></div><div id="tileMap" class="tile-map"></div><div class="map-legend"><span>🧍 You</span><span>❗ Encounter</span><span>🪙 Coins</span><span>👤 NPC</span><span>🏆 Trainer</span></div></div>
+        <aside class="side-panel"><div class="side-title">YOUR JOURNEY</div><div id="questBox" class="quest-box"></div><div class="side-title">PARTY</div><div id="partyMini" class="party-mini"></div><div class="side-title">REGION ACCESS</div><div id="ticketBox" class="ticket-box"></div><button id="resetBtn" class="subtle-btn">Reset adventure</button></aside>
       </div>
-    </div>
-    <div class="foot">3D ARENA • GLOBAL PLAYER TAGS • ONLINE ROOMS</div>
-  </div>
-  <div id="game" class="hidden">
-    <canvas id="scene"></canvas>
-    <div class="hud"><div class="health"><div class="playername" id="p1name">PLAYER 1</div><div class="bar"><i id="hp1"></i></div></div><div class="round">ROUND 01<small>BEST OF 3</small></div><div class="health right"><div class="playername" id="p2name">OPPONENT</div><div class="bar"><i id="hp2"></i></div></div></div>
-    <div id="fightMsg">FIGHT!</div>
-    <div class="controls"><div class="pad"><button data-move="left">◀</button><button data-move="up">▲</button><button data-move="down">▼</button><button data-move="right">▶</button></div><div class="attacks"><button data-attack="block">GUARD</button><button data-attack="kick">KICK</button><button data-attack="special" class="special">SPECIAL</button><button data-attack="punch">PUNCH</button></div></div>
-    <div class="keyhint">MOVE: WASD / ARROWS • PUNCH: SPACE • KICK: J • SPECIAL: K • GUARD: HOLD SHIFT</div><button id="exitBtn" class="exit">EXIT</button>
-  </div>
+      <div id="dialogue" class="dialogue hidden"><div class="dialogue-avatar" id="dialogueAvatar">🧑‍🔬</div><div class="dialogue-body"><b id="dialogueName">Baba Tillu</b><p id="dialogueText"></p><button id="dialogueNext" class="primary">Continue ➜</button></div></div>
+    </section>
+    <section id="battle" class="screen hidden">
+      <div class="battle-top"><button id="fleeBtn" class="text-btn">← Back</button><span id="battlePlace">WILD ENCOUNTER</span><span id="battleLevel">Lv. 5</span></div>
+      <div class="battle-stage" id="battleStage"><div class="battle-sky"></div><div class="battle-platform enemy-platform"></div><div class="battle-platform player-platform"></div><div id="enemyArt" class="battle-creature enemy-art"></div><div id="playerArt" class="battle-creature player-art"></div><div class="battle-info enemy-info"><b id="enemyName">Wild Lafdamon</b><span id="enemyHpText">HP 30/30</span><div class="hp-track"><i id="enemyHp"></i></div></div><div class="battle-info player-info"><b id="playerName">Flambun</b><span id="playerHpText">HP 40/40</span><div class="hp-track"><i id="playerHp"></i></div></div><div id="battleToast" class="battle-toast">A wild Lafdamon appeared!</div></div>
+      <div class="battle-controls"><div class="battle-message" id="battleMessage">What will you do?</div><div id="battleActions" class="battle-actions"></div></div>
+    </section>
+    <section id="team" class="screen hidden">
+      <div class="section-heading"><p class="eyebrow">YOUR COLLECTION</p><h2>My Lafdamons</h2><p>Choose up to two active partners for your adventure.</p></div><div id="teamList" class="team-list"></div><button id="teamBack" class="primary">Back to map</button>
+    </section>
+    <section id="profile" class="screen hidden">
+      <div class="section-heading"><p class="eyebrow">TRAINER PROFILE</p><h2 id="profileName">Trainer</h2><p id="profileStats"></p></div><div id="profileDetails" class="profile-details"></div><button id="profileBack" class="primary">Back</button>
+    </section>
+  </main>
+  <footer>LA F D A M O N S <span>•</span> STORY MODE</footer>
 </div>
-<script src="/socket.io/socket.io.js"></script><script type="module" src="game.js"></script>
+<div id="toast" class="toast hidden"></div>
+<script src="game.js"></script>
 </body></html>
