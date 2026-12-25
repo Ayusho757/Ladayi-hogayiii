@@ -1,41 +1,35 @@
-# LAFDA CENTRE — PC 3D Build
+# Lafda Centre
 
-A PC-first browser fighting-game project with a Three.js 3D arena, stylized procedural fighter models, cinematic lighting, bloom, CPU practice, local mode, and Socket.IO room-code multiplayer foundation.
+Lafda Centre is a browser-based 3D fighting game served by Node.js, Express and Socket.IO. The same six project files are kept in the repository root.
 
-## Run on Windows / PC
+## Player profiles and tags
 
-1. Install Node.js 20 or newer: https://nodejs.org/
-2. Extract this ZIP.
-3. Open the extracted `lafda-centre-v2` folder.
-4. In the folder address bar, type `cmd` and press Enter.
-5. Run:
+- Enter a unique username (3–18 characters) and choose **Create Profile**.
+- The server assigns the next global player tag (`#1`, `#2`, and so on).
+- The profile token is saved in this browser so the username and tag load again on return.
+- Usernames are unique across the server registry. A tag is only durable across deploys if the host uses persistent storage.
 
-   ```bash
-   npm install
-   npm start
-   ```
+### Render persistent storage
 
-6. Open http://localhost:3000 in Chrome or Edge.
+Create/attach a persistent disk to the web service, mount it at `/var/data`, and add the environment variable `DATA_DIR=/var/data`. Without a persistent disk, the local registry file may be lost when the service is recreated or redeployed; tags cannot then be guaranteed permanent. Back up `players.json` before moving the service.
 
-Three.js and its post-processing modules load from jsDelivr, so the browser needs an internet connection.
+## Run
+
+```bash
+npm install
+npm start
+```
+
+The server serves `index.html`, `style.css`, and `game.js` from the repository root. It exposes `/api/register` and `/api/me` for player profiles and Socket.IO for rooms.
 
 ## Controls
 
-- Move: `W A S D` or arrow keys
-- Punch: `Space`
-- Kick: `J`
-- Special: `K`
-- Guard: click/tap Guard
+- Move: WASD or arrow keys (mobile directional pad also works)
+- Punch: Space / PUNCH
+- Kick: J / KICK
+- Special: K / SPECIAL
+- Guard: hold Shift / GUARD
 
-## Online room codes
+## Online play
 
-The host runs the Node server and clicks **Create Room**. The friend opens the same public server URL, enters the six-character code, and clicks **Join**. The host starts when the lobby shows both players.
-
-For friends outside your network, deploy the whole Node project to a Node-capable host (Render, Railway, Fly.io, etc.). GitHub Pages alone cannot run the Socket.IO server. Use the public HTTPS URL of the deployed server for both players.
-
-## Current build scope (honest status)
-
-- The 3D arena, lighting, bloom, fighter silhouettes, and outfit details are generated in Three.js at runtime. They are stylized procedural models, not hand-sculpted AAA assets or motion-captured animation.
-- CPU practice and the basic combat loop are included.
-- Room creation/joining, lobby updates, player position updates, attack events, and basic distance-based health updates are wired through Socket.IO.
-- This is a substantial visual/gameplay foundation, not a finished commercial-quality fighting game. A production release still needs bespoke high-resolution character sculpts, rigged animation sets, sound, polished hit detection, matchmaking/friends, reconnection handling, and extensive testing.
+Create a room, share its six-character code, and have another registered player join. The host starts the match when both players are in the room.
