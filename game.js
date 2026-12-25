@@ -42,8 +42,11 @@ const icons={Fire:'🔥',Grass:'🌿',Water:'💧',Electric:'⚡',Ghost:'👻',R
 const attacks={Fire:[['Spark Hop',10,'A quick fiery leap'],['Tail Flick',13,'A flaming tail swipe'],['Ember Burst',17,'A burst of hot embers'],['Inferno Rush',23,'A powerful flame charge']],Grass:[['Vine Tap',9,'A quick vine strike'],['Root Snare',13,'Roots trap the target'],['Leaf Storm',17,'A swirl of sharp leaves'],['Thornquake',22,'A heavy thorny slam']],Water:[['Bubble Pop',10,'A burst of bubbles'],['Fin Slice',13,'A sharp fin attack'],['Water Jet',18,'A focused water blast'],['Tidal Crash',23,'A crashing wave']],Electric:[['Static Peck',10,'A tiny electric jolt'],['Spark Dash',14,'A fast electric dash'],['Thunder Ring',18,'A ring of lightning'],['Volt Crash',24,'A powerful electric strike']],Ghost:[['Spooky Tap',9,'A ghostly touch'],['Mist Veil',13,'A confusing mist'],['Night Howl',18,'A chilling wave'],['Phantom Pulse',23,'A ghostly pulse']],Rock:[['Pebble Toss',10,'A flying pebble'],['Rock Bash',14,'A heavy bash'],['Stone Roll',18,'A rolling attack'],['Quake Break',23,'A ground-shaking strike']],Fighting:[['Quick Jab',10,'A fast close-range strike'],['Roundhouse',14,'A spinning kick'],['Combo Rush',19,'A rapid combo'],['Meteor Kick',24,'A heavy finishing kick']],Steel:[['Iron Tap',10,'A firm metal strike'],['Press Slam',14,'A heavy pressing blow'],['Steam Burst',18,'A burst of hot steam'],['Royal Press',24,'A mighty iron press']],Psychic:[['Number Pop',10,'A floating number strikes'],['Angle Twist',14,'A geometry trick'],['Mind Matrix',19,'A mental energy wave'],['Formula Force',24,'A powerful equation blast']]};
 let state=null,activeScreen='welcome',battle=null,selectedStarter=0,dialogueQueue=[],dialogueDone=null,toastTimer;
 function fresh(){return {username:'Trainer',coins:30,tickets:0,region:0,x:3,y:4,party:[],box:[],active:0,cleared:[],wins:0,encounters:0,missions:[],flags:{},collected:[],caught:0,potions:3};}
-function save(){localStorage.setItem(SAVE,JSON.stringify(state));updateTop();}
-function load(){try{const x=JSON.parse(localStorage.getItem(SAVE));if(x&&Array.isArray(x.party))return {...fresh(),...x};}catch(e){}return fresh();}
+function safeStorageGet(key){try{return window.localStorage.getItem(key);}catch(e){console.warn('Storage unavailable:',e);return null;}}
+function safeStorageSet(key,value){try{window.localStorage.setItem(key,value);return true;}catch(e){console.warn('Could not save progress:',e);return false;}}
+function safeStorageRemove(key){try{window.localStorage.removeItem(key);}catch(e){console.warn('Could not clear saved progress:',e);}}
+function save(){safeStorageSet(SAVE,JSON.stringify(state));updateTop();}
+function load(){try{const x=JSON.parse(safeStorageGet(SAVE));if(x&&Array.isArray(x.party))return {...fresh(),...x};}catch(e){console.warn('Could not load saved progress:',e);}return fresh();}
 function updateTop(){$('coins').textContent=state?.coins||0;$('tickets').textContent=state?.tickets||0;}
 function screen(id){document.querySelectorAll('main>.screen').forEach(x=>x.classList.add('hidden'));$(id).classList.remove('hidden');activeScreen=id;}
 function toast(s){const t=$('toast');t.textContent=s;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),2200);}
@@ -79,6 +82,4 @@ function creatureArt(c){
   '<path d="M45 55 Q22 37 19 56 Q27 76 47 75 M115 55 Q138 37 141 56 Q133 76 113 75" fill="'+hi+'" stroke="'+b+'" stroke-width="4"/>',
   '<path d="M48 41 Q36 9 61 20 L76 35 M112 41 Q124 9 99 20 L84 35" fill="'+hi+'" stroke="'+b+'" stroke-width="4"/>'
  ];
- const face=type==='Ghost'?`<path d="M49 89 Q80 114 111 89 L111 111 L80 127 L49 111Z" fill="${a}" stroke="${b}" stroke-width="5"/>`:'';
- const evoGlow=stage?`<circle cx="80" cy="69" r="${42+stage*5}" fill="none" stroke="${hi}" stroke-width="${2+stage}" stroke-dasharray="7 7" opacity=".8"/>`:'';
- return shell(`<g filter="url(#sh${type})">${evoGlow}${ornaments[variant]}<path d="${bodies[variant]}" fill="${a}" stroke="${b}" stroke-width="${5+stage}"/><path d="M50 49 Q80 27 110 49 L103 66 Q80 77 57 66Z" fill="${hi}" opacity=".9"/><ellipse cx="66" cy
+ const face=type==='Ghost'?`<path d="M49 89 Q80 114 111 89 L111 111 L80 127 L49 111
