@@ -20,3 +20,5 @@
 .keyhint{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font:700 10px Orbitron,sans-serif;letter-spacing:.12em;color:#c6e9ff;text-shadow:0 2px 8px #000;pointer-events:none;white-space:nowrap}
 @media(max-width:700px){.keyhint{display:none}}
 @media (min-width: 900px){.controls{display:none}}
+
+.profileRow{display:flex;gap:8px;align-items:stretch}.profileRow input{min-width:0;flex:1}.profileRow button{white-space:nowrap;font-size:10px;padding:10px 12px}.profileStatus{font-size:11px;color:#9db5d3;margin-top:8px;min-height:16px}.profileCard{margin-top:9px;padding:10px 12px;border:1px solid #2c9bb4;border-radius:9px;background:#0d2635;color:#bdf4ff;font:700 12px Orbitron;letter-spacing:.06em}.profileCard.hidden{display:none!important}#createBtn:disabled,#joinBtn:disabled,#registerBtn:disabled{opacity:.55;cursor:wait}@media(max-width:520px){.profileRow{flex-direction:column}.profileRow button{width:100%}}
