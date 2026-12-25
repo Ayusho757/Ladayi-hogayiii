@@ -2,7 +2,12 @@
   "name": "lafda-centre",
   "version": "1.0.0",
   "private": true,
-  "description": "Lafda Centre 3D fighting game with room-code multiplayer",
-  "scripts": {"start": "node server.js"},
-  "dependencies": {"express": "^4.21.2", "socket.io": "^4.8.1"}
+  "description": "Lafda Centre 3D fighting game with global player profiles and room-code multiplayer",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
 }
