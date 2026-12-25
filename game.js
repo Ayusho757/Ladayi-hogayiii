@@ -1,139 +1,84 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js';
-import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/environments/RoomEnvironment.js';
-import { EffectComposer } from 'https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from 'https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/postprocessing/UnrealBloomPass.js';
-
-const socket=io({autoConnect:false,auth:{}});
-let profile=null;
-const PROFILE_TOKEN_KEY='lafda-centre-profile-token';
-async function loadProfile(){const token=localStorage.getItem(PROFILE_TOKEN_KEY);if(!token)return;try{const r=await fetch('/api/me',{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw Error('Profile not found on this server. Create a profile again.');const data=await r.json();profile=data.profile;activateProfile(token);}catch(e){localStorage.removeItem(PROFILE_TOKEN_KEY);$('profileStatus').textContent=e.message;}}
-function activateProfile(token){socket.auth={token};if(!socket.connected)socket.connect();$('username').value=profile.username;$('username').disabled=true;$('registerBtn').classList.add('hidden');$('profileStatus').textContent='Your global profile is saved on this game server.';$('profileCard').textContent=profile.username+'  '+profile.playerTag;$('profileCard').classList.remove('hidden');}
-$('registerBtn').onclick=async()=>{const username=$('username').value.trim();if(username.length<3){$('profileStatus').textContent='Username must be at least 3 characters.';return;}$('registerBtn').disabled=true;$('profileStatus').textContent='Creating your global player profile…';try{const r=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username})});const data=await r.json();if(!r.ok)throw Error(data.error||'Could not create profile.');profile=data.profile;localStorage.setItem(PROFILE_TOKEN_KEY,data.token);activateProfile(data.token);}catch(e){$('profileStatus').textContent=e.message;}finally{$('registerBtn').disabled=false;}};
-loadProfile();
-const roster=[
- {name:'No-Man',tone:0xf1c49f,outfit:'Pajamas',cloth:0x668fc4,weapon:'Tiffin box',hair:0x211b19},
- {name:'Ai-yush',tone:0xe8c09f,outfit:'Vibranium armour',cloth:0x172b49,weapon:'Spoon / Omnitrix',hair:0x211b19},
- {name:'Huh? Mad!',tone:0xf0c9aa,outfit:'Kurta',cloth:0x3c8d69,weapon:'Paratha',hair:0x30231e},
- {name:'Huss Huss Un',tone:0xb77b4e,outfit:'Football kit',cloth:0xd52d39,weapon:'Football smash',hair:0x171514},
- {name:'Ow Kick',tone:0xd6a47d,outfit:'Taekwondo uniform',cloth:0xf1eee5,weapon:'Taekwondo combo',hair:0x211a18},
- {name:'FAHH-z',tone:0x81502f,outfit:'Army outfit',cloth:0x596c3e,weapon:'Salute / hair flip',hair:0x211b19},
- {name:'Gajar Badmosh',tone:0xf5dfd0,outfit:'Bhoot costume',cloth:0xe9edf4,weapon:'Gajar throw',hair:0x17141b}
-];
-let selected=0,mode='cpu',scene,camera,renderer,composer,clock,players=[],remote=null,localPlayer,keys={},gameStarted=false,isHost=false,roomCode='';
+'use strict';
 const $=id=>document.getElementById(id);
-const icons=['🩳','🛡️','👘','⚽','🥋','🪖','👻'];
-roster.forEach((f,i)=>{const el=document.createElement('button');el.className='fighter'+(i===0?' selected':'');el.innerHTML=`<div style="font-size:26px">${icons[i]}</div><b>${f.name}</b><small>${f.outfit}</small>`;el.onclick=()=>{selected=i;document.querySelectorAll('.fighter').forEach((x,j)=>x.classList.toggle('selected',i===j));};$('fighters').appendChild(el);});
-function setStatus(t){$('roomStatus').textContent=t;}
-function playerInfo(){return {fighter:selected};}
-function requireProfile(){if(profile)return true;setStatus('Create your global player profile first to receive your #PlayerTag.');$('profileStatus').textContent='Choose a username and create your profile first.';return false;}
-$('createBtn').onclick=()=>{if(!requireProfile())return;mode='online';isHost=true;socket.emit('createRoom',playerInfo(),r=>{if(!r.ok)return setStatus(r.error);roomCode=r.code;setStatus('ROOM CODE: '+r.code+' — share this with your friend');$('lobbyPlayers').textContent=r.players.map(p=>p.username+' '+(p.tag||'')+' • '+roster[p.fighter].name).join('  |  ');$('startBtn').classList.remove('hidden');});};
-$('joinBtn').onclick=()=>{if(!requireProfile())return;mode='online';isHost=false;socket.emit('joinRoom',{...playerInfo(),code:$('roomCode').value},r=>{if(!r.ok)return setStatus(r.error);roomCode=r.code;$('startBtn').classList.add('hidden');setStatus('JOINED ROOM '+r.code+' — waiting for host');$('lobbyPlayers').textContent=r.players.map(p=>p.username+' '+(p.tag||'')+' • '+roster[p.fighter].name).join('  |  ');});};
-socket.on('roomUpdate',r=>{$('lobbyPlayers').textContent=r.players.map(p=>p.username+' '+(p.tag||'')+' • '+roster[p.fighter].name).join('  |  ');if(r.players.length===2&&isHost)setStatus('Friend joined. Host can start the match.');});
-$('startBtn').onclick=()=>socket.emit('startMatch');socket.on('matchStarted',data=>startGame('online',data));
-$('cpuBtn').onclick=()=>{if(!requireProfile())return;mode='cpu';startGame('cpu');};$('localBtn').onclick=()=>{if(!requireProfile())return;mode='local';startGame('local');};$('exitBtn').onclick=()=>location.reload();
-function material(color,metal=0,rough=.48,extra={}){return new THREE.MeshStandardMaterial({color,metalness:metal,roughness:rough,...extra});}
-function mesh(parent,geo,mat,pos,scale,rot){const m=new THREE.Mesh(geo,mat);m.position.set(...pos);if(scale)m.scale.set(...scale);if(rot)m.rotation.set(...rot);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
-function sphere(parent,mat,pos,scale,seg=32){return mesh(parent,new THREE.SphereGeometry(1,seg,Math.max(16,Math.floor(seg*.75))),mat,pos,scale);}
-function box(parent,mat,pos,scale,bevel=.06){const geo=new THREE.BoxGeometry(...scale);return mesh(parent,geo,mat,pos,null);}
-function link(parent,a,b,r1,r2,mat,radial=18){const d=new THREE.Vector3().subVectors(b,a);const m=mesh(parent,new THREE.CylinderGeometry(r2,r1,d.length(),radial),mat,[0,0,0]);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return m;}
-function makeFighter(index,x,yaw=0){
- const f=roster[index],g=new THREE.Group();g.position.set(x,0,0);g.rotation.y=yaw;g.userData={index,attack:'',arms:[],legs:[]};
- const skin=material(f.tone,0,.64),cloth=material(f.cloth,index===1?.72:.02,index===1?.24:.68),dark=material(0x171923,.08,.6),hair=material(f.hair,0,.82),white=material(0xf3f1e9),gold=material(0xd8b66b,.75,.28),metal=material(0x9cbad5,.92,.2),glow=material(0x3adfff,.6,.18,{emissive:0x087ba7,emissiveIntensity:1.8});
- // Proportioned body, neck and sculpted head
- sphere(g,cloth,[0,1.52,0],[.43,.58,.29],40);sphere(g,cloth,[0,1.06,0],[.34,.22,.25],32);
- sphere(g,skin,[0,2.17,0],[.145,.2,.14]);sphere(g,skin,[0,2.53,.015],[.33,.43,.29],48);
- for(const s of [-1,1]){sphere(g,skin,[s*.325,2.54,0],[.075,.12,.075]);sphere(g,white,[s*.125,2.62,.265],[.065,.046,.025]);sphere(g,dark,[s*.125,2.62,.287],[.028,.033,.012]);link(g,new THREE.Vector3(s*.07,2.715,.275),new THREE.Vector3(s*.19,2.735,.27),.025,.018,hair,12);}
- sphere(g,skin,[0,2.49,.285],[.055,.095,.065]);sphere(g,material(0x7d3e3b),[0,2.365,.27],[.085,.018,.012]);
- // Hairstyles / character silhouettes
- if(index===3){sphere(g,hair,[0,2.88,-.015],[.36,.18,.32]);for(let i=0;i<9;i++){const a=i/9*Math.PI*2;sphere(g,hair,[Math.cos(a)*.26,2.86,Math.sin(a)*.2],[.1,.2,.1],20);}}
- else if(index===6){sphere(g,hair,[0,2.73,-.11],[.4,.52,.23]);for(const s of [-1,1]){link(g,new THREE.Vector3(s*.28,2.75,-.1),new THREE.Vector3(s*.38,1.38,-.1),.12,.045,hair,14);}}
- else {sphere(g,hair,[0,2.86,-.025],[.35,.16,.31]);for(let k=0;k<7;k++)sphere(g,hair,[(k-3)*.09,2.89,.08],[.075,.14,.11],18);}
- // Outfit base, trousers and shoes
- const pants=index===0?material(0x9eb7d6):index===3?material(0x242b39):index===4?white:index===6?material(0xe8ebf1):cloth;
- const shirt=index===0?material(0x6f9ed0):index===2?material(0x3b8d68):cloth;
- // Outfit-specific torso silhouette
- if(index===1){ // segmented vibranium exosuit
-  sphere(g,metal,[0,1.56,.035],[.46,.61,.31],40);sphere(g,cloth,[0,1.56,.27],[.33,.48,.055],32);
-  for(let s of [-1,1]){sphere(g,metal,[s*.42,1.86,0],[.22,.24,.24]);sphere(g,glow,[s*.2,1.64,.325],[.035,.3,.018]);box(g,metal,[s*.22,1.22,.24],[.24,.12,.08]);}
-  sphere(g,glow,[0,1.57,.34],[.13,.13,.035]);
-  for(let j=0;j<3;j++)box(g,material(0x6c8eae,.9,.22),[0,1.93-j*.2,.285],[.28,.055,.035]);
- }else if(index===0){ // pajama top with piping and buttons
-  sphere(g,shirt,[0,1.56,.02],[.45,.59,.3]);link(g,new THREE.Vector3(0,2.03,.27),new THREE.Vector3(0,1.08,.26),.018,.018,white,8);
-  for(let j=0;j<4;j++)sphere(g,gold,[.035,1.88-j*.19,.285],[.022,.022,.012],12);
-  for(let s of [-1,1])link(g,new THREE.Vector3(s*.22,1.95,.25),new THREE.Vector3(s*.18,1.12,.26),.018,.018,white,8);
- }else if(index===2){ // long kurta and collar
-  const kurta=mesh(g,new THREE.CylinderGeometry(.34,.48,1.18,40),shirt,[0,1.48,0]);kurta.scale.z=.76;
-  sphere(g,material(0xe7d8b7),[0,1.99,.23],[.12,.16,.025]);link(g,new THREE.Vector3(0,2.02,.25),new THREE.Vector3(0,1.62,.31),.018,.018,gold,8);
-  for(let s of [-1,1])link(g,new THREE.Vector3(s*.36,1.9,.02),new THREE.Vector3(s*.38,1.13,.02),.02,.02,gold,8);
- }else if(index===3){ // football shirt with collar, number panel and shorts
-  sphere(g,shirt,[0,1.58,0],[.45,.57,.29]);sphere(g,white,[0,1.6,.29],[.25,.08,.018]);
-  box(g,white,[0,1.57,.3],[.23,.34,.025]);box(g,material(0x222632),[0,1.57,.32],[.15,.26,.018]);
-  sphere(g,material(0xf6f1e9),[0,1.91,.29],[.13,.055,.018]);
- }else if(index===4){ // dobok with crossing lapels and belt
-  sphere(g,white,[0,1.56,.01],[.44,.59,.29]);
-  const lapel=material(0xc9c9c4);link(g,new THREE.Vector3(-.24,1.98,.24),new THREE.Vector3(.16,1.15,.27),.045,.035,lapel,12);link(g,new THREE.Vector3(.24,1.98,.24),new THREE.Vector3(-.12,1.15,.27),.045,.035,white,12);
-  box(g,dark,[0,1.13,.28],[.66,.09,.1]);
- }else if(index===5){ // field jacket with webbing and pouches
-  sphere(g,shirt,[0,1.56,.01],[.45,.59,.3]);
-  for(let s of [-1,1]){link(g,new THREE.Vector3(s*.17,1.99,.27),new THREE.Vector3(s*.17,1.2,.3),.035,.035,material(0x34492d),10);box(g,material(0x3c4c30),[s*.25,1.48,.3],[.16,.2,.1]);}
-  box(g,material(0x37472d),[0,1.96,.25],[.18,.07,.07]);
- }else { // ghost sheet, draped silhouette, dark eye holes
-  const sheet=mesh(g,new THREE.CylinderGeometry(.31,.62,1.55,40,8,true),white,[0,1.35,0]);sheet.scale.z=.8;
-  for(let i=0;i<5;i++){const x=-.42+i*.21;link(g,new THREE.Vector3(x,1.1,.2),new THREE.Vector3(x+(i%2?.06:-.06),.48,.2),.055,.03,white,10);}
-  sphere(g,dark,[-.12,2.58,.29],[.045,.07,.02]);sphere(g,dark,[.12,2.58,.29],[.045,.07,.02]);
- }
- // Arms with articulated-looking sleeves, forearms and gloves
- const armMat=index===1?metal:(index===6?white:shirt),foreMat=index===1?metal:skin;
- for(const s of [-1,1]){const shoulder=new THREE.Vector3(s*.43,1.86,0),elbow=new THREE.Vector3(s*.62,1.43,.03),hand=new THREE.Vector3(s*.68,1.12,.12);link(g,shoulder,elbow,.145,.115,armMat);link(g,elbow,hand,.105,.075,foreMat);sphere(g,index===4?white:skin,[hand.x,hand.y,hand.z],[.105,.12,.105]);g.userData.arms.push({shoulder,elbow,hand});}
- // Legs: shorts, trousers or flowing ghost hem
- for(const s of [-1,1]){const hip=new THREE.Vector3(s*.19,.99,0),knee=new THREE.Vector3(s*.22,.55,.02),ankle=new THREE.Vector3(s*.22,.13,.02);
-  if(index===3){link(g,hip,new THREE.Vector3(s*.22,.76,.02),.19,.17,material(0x242a37));}
-  else if(index===6){link(g,hip,new THREE.Vector3(s*.22,.22,.02),.16,.1,white);}
-  else link(g,hip,knee,index===0?.19:.18,.14,pants);
-  link(g,index===3?new THREE.Vector3(s*.22,.76,.02):knee,ankle,.135,.095,index===4?white:pants);
-  const boot=index===3?material(0x151923,.2,.3):index===4?white:material(0x202631,.18,.42);
-  sphere(g,boot,[s*.22,.09,.17],[.16,.1,.29]);g.userData.legs.push({hip,knee,ankle});
- }
- // Distinct footwear, accessories and weapons
- if(index===3){for(const s of [-1,1]){sphere(g,material(0x151a22,.25,.25),[s*.22,.1,.18],[.17,.11,.31]);sphere(g,white,[s*.22,.13,.25],[.12,.025,.17]);}}
- if(index===4){for(const s of [-1,1])box(g,white,[s*.22,.08,.19],[.32,.14,.48]);}
- if(index===5){sphere(g,shirt,[0,2.91,0],[.39,.13,.32]);box(g,material(0x333e2b),[0,3.02,0],[.48,.08,.36]);box(g,gold,[0,2.98,.19],[.16,.045,.025]);}
- if(index===0){box(g,material(0xc5d2d9,.7,.24),[.82,1.1,.18],[.36,.26,.27]);box(g,gold,[.82,1.24,.18],[.38,.035,.29]);}
- if(index===1){const watch=mesh(g,new THREE.TorusGeometry(.13,.035,12,32),glow,[.68,1.17,.13]);watch.rotation.y=Math.PI/2;}
- if(index===3){sphere(g,material(0xf3f2e9),[.9,.68,.16],[.23,.23,.23]);for(let j=0;j<3;j++)link(g,new THREE.Vector3(.9,.68,.39),new THREE.Vector3(.9,.68,.39),.01,.01,dark);}
- if(index===6){mesh(g,new THREE.ConeGeometry(.095,.48,20),material(0xff7b19),[.72,1.22,.16],[1,1,1],[0,0,-.9]);}
- if(index===2){sphere(g,material(0xd5a35e),[.7,1.2,.18],[.18,.055,.18]);}
- g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});return g;
-}
-function addArena(){
- const floor=mesh(scene,new THREE.CylinderGeometry(10,10,.28,128),material(0x10182b,.55,.28),[0,-.18,0]);
- const top=mesh(scene,new THREE.CircleGeometry(9.7,128),material(0x18253c,.3,.38),[0,-.025,0]);top.rotation.x=-Math.PI/2;
- const ring=mesh(scene,new THREE.RingGeometry(5.4,5.52,128),new THREE.MeshBasicMaterial({color:0x40dcff,side:THREE.DoubleSide}),[0,.005,0]);ring.rotation.x=-Math.PI/2;
- const inner=mesh(scene,new THREE.RingGeometry(3.8,3.84,128),new THREE.MeshBasicMaterial({color:0xff397c,side:THREE.DoubleSide}),[0,.008,0]);inner.rotation.x=-Math.PI/2;
- // Octagonal ropes and corner pylons
- for(let i=0;i<8;i++){const a=i*Math.PI/4;const x=Math.cos(a)*7.7,z=Math.sin(a)*7.7;const post=mesh(scene,new THREE.CylinderGeometry(.16,.2,2.8,20),material(i%2?0x263f62:0x6d244c,.65,.28),[x,1.3,z]);for(let h of [.65,1.25,1.85]){const rope=mesh(scene,new THREE.CylinderGeometry(.035,.035,Math.PI*7.7/4,12),material(0x70eaff,.35,.25,{emissive:0x0c5269,emissiveIntensity:.6}),[0,h,0]);rope.rotation.y=a+Math.PI/8;rope.position.set(Math.cos(a+Math.PI/8)*7.7,h,Math.sin(a+Math.PI/8)*7.7);}}
- // Neon title wall and side screens
- const wallmat=material(0x111a2d,.4,.4);for(let s of [-1,1]){mesh(scene,new THREE.BoxGeometry(.35,5,20),wallmat,[s*10,2,-2]);}
- const sign=mesh(scene,new THREE.BoxGeometry(8.8,1.4,.35),material(0x102a43,.7,.22,{emissive:0x092a43,emissiveIntensity:.8}),[0,5,-8]);
- const titleCanvas=document.createElement('canvas');titleCanvas.width=1600;titleCanvas.height=240;const ctx=titleCanvas.getContext('2d');ctx.clearRect(0,0,1600,240);ctx.font='900 150px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#40dfff';ctx.shadowBlur=34;ctx.fillStyle='#dffaff';ctx.fillText('LAFDA CENTRE',800,125);const titleTex=new THREE.CanvasTexture(titleCanvas);const title=new THREE.Mesh(new THREE.PlaneGeometry(7.8,1.15),new THREE.MeshBasicMaterial({map:titleTex,transparent:true,depthWrite:false}));title.position.set(0,5,-7.79);scene.add(title);
- // Crowd tiers: stylised spectator silhouettes, not flat backdrop
- for(let row=0;row<3;row++){for(let i=0;i<48;i++){const a=(i/48)*Math.PI*2;const r=10.5+row*.65;const x=Math.cos(a)*r,z=Math.sin(a)*r-1;const h=.45+((i*17+row*11)%7)*.055;const c=[0x24314a,0x35405a,0x4a2c4e,0x21465b][(i+row)%4];sphere(scene,material(c),[x,2.1+row*.65,z],[.13,h,.13],12);sphere(scene,material([0xd6a987,0x9c684c,0xe0c2a1][i%3]),[x,2.42+row*.65,z],[.105,.12,.105],12);}}
- // Spotlights, trusses and vertical beams
- for(let i=0;i<6;i++){const x=-8+i*3.2;const lamp=mesh(scene,new THREE.CylinderGeometry(.2,.28,.28,20),material(0x8aa9c7,.8,.2),[x,7,-5]);const light=new THREE.SpotLight(i%2?0x55cfff:0xff4d91,95,24,Math.PI/7,.45,1.2);light.position.set(x,7,-4);light.target.position.set(x*.35,0,0);scene.add(light,light.target);light.castShadow=i===2||i===3;}
- // scattered floating arena dust
- const count=450,positions=new Float32Array(count*3);for(let i=0;i<count;i++){positions[i*3]=(Math.random()-.5)*18;positions[i*3+1]=Math.random()*6;positions[i*3+2]=(Math.random()-.5)*16;}
- const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));const dust=new THREE.Points(geo,new THREE.PointsMaterial({color:0x8deaff,size:.035,transparent:true,opacity:.65}));scene.add(dust);
-}
-function startGame(m,matchData=null){$('menu').classList.add('hidden');$('game').classList.remove('hidden');gameStarted=true;scene=new THREE.Scene();scene.background=new THREE.Color(0x060914);scene.fog=new THREE.FogExp2(0x081326,.018);camera=new THREE.PerspectiveCamera(36,innerWidth/innerHeight,.1,120);camera.position.set(0,6.5,16);camera.lookAt(0,1.35,0);
- renderer=new THREE.WebGLRenderer({canvas:$('scene'),antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;renderer.outputColorSpace=THREE.SRGBColorSpace;
- const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;
- scene.add(new THREE.HemisphereLight(0xa7d5ff,0x21152b,1.55));const key=new THREE.DirectionalLight(0xffe5c7,3.8);key.position.set(-5,11,8);key.castShadow=true;key.shadow.mapSize.set(4096,4096);key.shadow.camera.left=-13;key.shadow.camera.right=13;key.shadow.camera.top=13;key.shadow.camera.bottom=-13;key.shadow.bias=-.00015;scene.add(key);
- const rim=new THREE.PointLight(0x25cfff,95,22);rim.position.set(6,5,-4);scene.add(rim);const pink=new THREE.PointLight(0xff367f,85,22);pink.position.set(-7,4,-3);scene.add(pink);const warm=new THREE.PointLight(0xffb35d,45,18);warm.position.set(0,7,6);scene.add(warm);addArena();
- localPlayer=makeFighter(selected,-2.35,Math.PI/2);scene.add(localPlayer);players=[localPlayer];const rosterPlayers=matchData?.players||[];const own=rosterPlayers.find(p=>p.id===socket.id);const other=rosterPlayers.find(p=>p.id!==socket.id);const enemyIndex=m==='online'?(other?.fighter??((selected+1)%7)):((selected+1)%7);remote=makeFighter(enemyIndex,2.35,-Math.PI/2);scene.add(remote);players.push(remote);
- $('p1name').textContent=(profile?.username||'PLAYER').toUpperCase()+' '+(profile?.playerTag||'')+' • '+roster[selected].name.toUpperCase();$('p2name').textContent=m==='cpu'?'CPU • '+roster[enemyIndex].name.toUpperCase():m==='local'?'PLAYER 2 • '+roster[enemyIndex].name.toUpperCase():(other?.username||'ONLINE OPPONENT').toUpperCase()+' '+(other?.tag||'')+' • '+roster[enemyIndex].name.toUpperCase();
- clock=new THREE.Clock();composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.65,.7,.18));showMessage('FIGHT!');animate(m);
-}
-function showMessage(t){$('fightMsg').textContent=t;$('fightMsg').style.opacity=1;clearTimeout(showMessage.timer);showMessage.timer=setTimeout(()=>$('fightMsg').style.opacity=0,1000);}
-function attack(kind){if(!gameStarted)return;if(kind!=='block'&&Math.hypot(localPlayer.position.x-remote.position.x,localPlayer.position.z-remote.position.z)>2.25){showMessage('OUT OF RANGE');return;}localPlayer.userData.attack=kind;showMessage(kind==='special'?'SPECIAL MOVE!':kind.toUpperCase());if(mode==='online')socket.emit('attack',{kind});else if(kind!=='block'){const hp=$('hp2');let v=Number(hp.dataset.v||100);v=Math.max(0,v-(kind==='special'?22:kind==='kick'?12:8));hp.dataset.v=v;hp.style.width=v+'%';if(v===0)showMessage('YOU WIN!');}setTimeout(()=>{if(localPlayer)localPlayer.userData.attack='';},430);}
-document.querySelectorAll('[data-attack]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();if(b.dataset.attack==='block')keys.block=true;else attack(b.da
+const SAVE='lafdamons_story_v1';
+const regions=[
+ {name:'Dholakpur 2100',desc:'A futuristic city of endless roads, neon signs and skyscrapers.',theme:'city',ticket:'Jungle Ticket',npc:'Professor Baba Tillu',mission:'Meet Professor Baba Tillu and defeat the Dholakpur final trainer.',boss:'Captain Metro',lines:['Welcome to my lab, trainer! I am Professor Baba Tillu. Choose a partner and let the adventure begin!','The city has changed a lot, but the Lafdamons are as mischievous as ever. Explore the roads and find the final trainer!']},
+ {name:'Bada Jungle',desc:'A vast green jungle hiding wild Lafdamons and a route to the sea.',theme:'jungle',ticket:'Island Ticket',npc:'Ranger Jhumru',mission:'Find the ranger, collect the lost supply crate and reach the shore.',boss:'Captain Vanraj',lines:['Careful in these trees. Some Lafdamons hide in the thick bushes.','The boat is ready, but first help me recover the supply crate!']},
+ {name:'Ajeeb Island',desc:'A strange island full of unusual creatures, winding paths and secrets.',theme:'island',ticket:'Cave Ticket',npc:'Explorer Tiklu',mission:'Explore the island and discover the hidden entrance to Kala Ghufa.',boss:'Captain Samundar',lines:['People say the island changes its paths when nobody is looking.','I found crystal dust on the northern trail. It must lead somewhere underground.']},
+ {name:'Kala Ghufa',desc:'A deep cave system illuminated by enormous glowing crystals.',theme:'cave',ticket:'Electricity Ticket',npc:'Dr. Chamak',mission:'Investigate the crystal chamber and locate the entrance to Bijli Duniya.',boss:'Captain Shila',lines:['These crystals are humming. That energy is not natural.','The tunnel below this chamber leads to a place that never sleeps: Bijli Duniya.']},
+ {name:'Bijli Duniya',desc:'A brilliant electric world powered by lightning and strange machines.',theme:'electric',ticket:'Haunted Mansion Ticket',npc:'Engineer Current',mission:'Restore the power core and earn a seat on the flight to Dholakpur.',boss:'Captain Voltage',lines:['The power grid has been unstable since the crystals started glowing.','Your flight is ready. I hope the skies stay clear on the way home.']},
+ {name:'Bhootiya Mehal',desc:'A haunted mansion where your crashed flight has brought you face to face with a ghost.',theme:'haunted',ticket:'Final Region Pass',npc:'Bhoot Bawla',mission:'Explore the mansion, uncover who caused the crash and challenge its master.',boss:'The Phantom',lines:['You should not have landed here. The mansion has been waiting for a visitor.','The ghost brought down your flight. But why? Find the answer inside.']}
+];
+const starterDefs=[
+ {name:'Flambun',type:'Fire',emoji:'🐰',bg:'fire',desc:'A two-legged orange rabbit with a white belly and a flame-tipped tail.',hp:44,atk:12,evolutions:[['Pyrohop',16,'🐇'],['Inferobun',36,'🔥']]},
+ {name:'Bushroot',type:'Grass',emoji:'🌿',bg:'grass',desc:'A leafy bush with stick arms and sturdy root legs.',hp:50,atk:10,evolutions:[['Thornbush',16,'🌳'],['Treemonstr',36,'🌲']]},
+ {name:'Aquafin',type:'Water',emoji:'🐟',bg:'water',desc:'A bright blue fish with quick fins and a powerful tail.',hp:42,atk:13,evolutions:[['Aquazor',16,'🐠'],['Hydragon',36,'🐉']]}
+];
+const wildNames={Fire:['Cindercub','Emberling','Scorchick','Blazetail','Flarekit','Ashpup','Torchimp'],Grass:['Mossbit','Twiggle','Leaflet','Thornip','Fernip','Acornox','Bloomlet'],Water:['Bubblit','Finnyx','Driplet','Coraloo','Splashfin','Shellyp','Rilloo'],Electric:['Voltiny','Zaplet','Coilbug','Zinglet','Ampup'],Ghost:['Wispup','Boolet','Shadeling','Hauntlet','Phantip'],Rock:['Pebblit','Craglet','Rumblet','Bouldo','Pebblisk']};
+// Original character-inspired Lafdamons. Each has exactly three stages.
+const characterMons=[
+ {name:'No-Man',type:'Ghost',emoji:'🎭',character:'noman',desc:'A mysterious masked wanderer wrapped in a midnight cloak.',evolutions:[['No-Maniac',16,'🌀'],['NullKnight',36,'🌑']]},
+ {name:'Ai-yush',type:'Fire',emoji:'🧢',character:'aiyush',desc:'A quick-footed challenger with a blazing crest and sporty gear.',evolutions:[['Ayushift',16,'🔥'],['Ayushura',36,'☄️']]},
+ {name:'Huh? Mad!',type:'Electric',emoji:'🤪',character:'huhmad',desc:'A wild-eyed prankster creature crackling with unpredictable energy.',evolutions:[['Huhazard',16,'⚡'],['Madstorm',36,'🌩️']]},
+ {name:'Huss Huss Un',type:'Rock',emoji:'🍱',character:'huss',desc:'A sturdy tiffin-box guardian with a fearless, comic attitude.',evolutions:[['Huss Hurrican',16,'🥡'],['Husscalibur',36,'🛡️']]},
+ {name:'Ow Kick',type:'Fighting',emoji:'🥋',character:'owkick',desc:'A spring-loaded martial creature built around powerful kicks.',evolutions:[['Kicklash',16,'💥'],['Owstrike',36,'🥊']]},
+ {name:'FAHH-z',type:'Fire',emoji:'💨',character:'fahhz',desc:'A fast, smoky trickster that leaves a streak of glowing sparks.',evolutions:[['Fazzle',16,'✨'],['Fahrenox',36,'🌋']]},
+ {name:'Gajar Badmosh',type:'Grass',emoji:'🥕',character:'gajar',desc:'A mischievous carrot rogue with leafy hair and a cheeky grin.',evolutions:[['Gajarogue',16,'🥕'],['Carrotron',36,'🌱']]},
+ {name:'Ironman',type:'Steel',emoji:'🧺',character:'ironman',desc:'A dhoti-and-shirt-wearing laundry ironer who carries a mighty pressing iron.',evolutions:[['Pressman',16,'♨️'],['Iron Maharaj',36,'👑']]},
+ {name:'MathsGuy',type:'Psychic',emoji:'📐',character:'mathsguy',desc:'A clever maths mentor creature surrounded by floating number-runes.',evolutions:[['Mathlete',16,'➗'],['Mathmagus',36,'🔢']]}
+];
+// 16 two-stage lines, 20 additional three-stage lines plus the 3 starters and 9 character lines = 48 species / 128 forms.
+const evolutionDex={
+ // Five existing wild species are three-stage.
+ Cindercub:[['Cinderclaw',16,'🔥'],['Pyrolynx',36,'🐅']], Mossbit:[['Mossling',16,'🌿'],['Verdantaur',36,'🌳']], Bubblit:[['Bubblisk',16,'💧'],['Tsunamite',36,'🌊']], Voltiny:[['Voltiger',16,'⚡'],['Thundrake',36,'🐉']], Wispup:[['Wispirit',16,'👻'],['Phantasmor',36,'🌌']],
+ // Remaining sixteen original wild lines have one evolution.
+ Emberling:[['Emberox',24,'🔥']], Scorchick:[['Scorchowl',24,'🦉']], Blazetail:[['Blazehound',24,'🐺']], Twiggle:[['Twigrove',24,'🌳']], Leaflet:[['Leaflare',24,'🍃']], Thornip:[['Thornox',24,'🌵']], Finnyx:[['Finshark',24,'🦈']], Driplet:[['Drizzilla',24,'🌧️']], Coraloo:[['Coralord',24,'🪸']], Zaplet:[['Zapwing',24,'⚡']], Coilbug:[['Coilossus',24,'🪲']], Boolet:[['Booquake',24,'👻']], Shadeling:[['Shadefang',24,'🌑']], Pebblit:[['Pebblord',24,'🪨']], Craglet:[['Cragoyle',24,'🗿']], Rumblet:[['Rumbleon',24,'⛰️']],
+ // Fifteen new three-stage species.
+ Flarekit:[['Flarelynx',16,'🔥'],['Solarclaw',36,'☀️']], Ashpup:[['Ashhound',16,'🌋'],['Volcanox',36,'🌋']], Torchimp:[['Torchilla',16,'🔥'],['Magmajape',36,'🦍']], Fernip:[['Fernox',16,'🍃'],['Sylvabloom',36,'🌺']], Acornox:[['Oakorn',16,'🌰'],['Elderbark',36,'🌳']], Bloomlet:[['Bloomora',16,'🌸'],['Floraking',36,'🌼']], Splashfin:[['Splashray',16,'💦'],['Abyssail',36,'🌊']], Shellyp:[['Shelladon',16,'🐚'],['Tortide',36,'🐢']], Rilloo:[['Rillodon',16,'💧'],['Riverex',36,'🌊']], Zinglet:[['Zingor',16,'⚡'],['Voltusk',36,'⚡']], Ampup:[['Ampwolf',16,'🔋'],['Overvolt',36,'🌩️']], Hauntlet:[['Hauntusk',16,'👻'],['Dreadwisp',36,'💀']], Phantip:[['Phantusk',16,'🌫️'],['Spectragon',36,'🐉']], Bouldo:[['Boulderox',16,'🪨'],['Mountainox',36,'⛰️']], Pebblisk:[['Pebblord',16,'🪨'],['Titanolith',36,'💎']]
+};
+characterMons.forEach(m=>{evolutionDex[m.name]=m.evolutions;});
+const rosterSpecies=48, rosterForms=128;
+const icons={Fire:'🔥',Grass:'🌿',Water:'💧',Electric:'⚡',Ghost:'👻',Rock:'🪨',Fighting:'🥋',Steel:'🧺',Psychic:'📐'};
+const attacks={Fire:[['Spark Hop',10,'A quick fiery leap'],['Tail Flick',13,'A flaming tail swipe'],['Ember Burst',17,'A burst of hot embers'],['Inferno Rush',23,'A powerful flame charge']],Grass:[['Vine Tap',9,'A quick vine strike'],['Root Snare',13,'Roots trap the target'],['Leaf Storm',17,'A swirl of sharp leaves'],['Thornquake',22,'A heavy thorny slam']],Water:[['Bubble Pop',10,'A burst of bubbles'],['Fin Slice',13,'A sharp fin attack'],['Water Jet',18,'A focused water blast'],['Tidal Crash',23,'A crashing wave']],Electric:[['Static Peck',10,'A tiny electric jolt'],['Spark Dash',14,'A fast electric dash'],['Thunder Ring',18,'A ring of lightning'],['Volt Crash',24,'A powerful electric strike']],Ghost:[['Spooky Tap',9,'A ghostly touch'],['Mist Veil',13,'A confusing mist'],['Night Howl',18,'A chilling wave'],['Phantom Pulse',23,'A ghostly pulse']],Rock:[['Pebble Toss',10,'A flying pebble'],['Rock Bash',14,'A heavy bash'],['Stone Roll',18,'A rolling attack'],['Quake Break',23,'A ground-shaking strike']],Fighting:[['Quick Jab',10,'A fast close-range strike'],['Roundhouse',14,'A spinning kick'],['Combo Rush',19,'A rapid combo'],['Meteor Kick',24,'A heavy finishing kick']],Steel:[['Iron Tap',10,'A firm metal strike'],['Press Slam',14,'A heavy pressing blow'],['Steam Burst',18,'A burst of hot steam'],['Royal Press',24,'A mighty iron press']],Psychic:[['Number Pop',10,'A floating number strikes'],['Angle Twist',14,'A geometry trick'],['Mind Matrix',19,'A mental energy wave'],['Formula Force',24,'A powerful equation blast']]};
+let state=null,activeScreen='welcome',battle=null,selectedStarter=0,dialogueQueue=[],dialogueDone=null,toastTimer;
+function fresh(){return {username:'Trainer',coins:30,tickets:0,region:0,x:3,y:4,party:[],box:[],active:0,cleared:[],wins:0,encounters:0,missions:[],flags:{},collected:[],caught:0,potions:3};}
+function save(){localStorage.setItem(SAVE,JSON.stringify(state));updateTop();}
+function load(){try{const x=JSON.parse(localStorage.getItem(SAVE));if(x&&Array.isArray(x.party))return {...fresh(),...x};}catch(e){}return fresh();}
+function updateTop(){$('coins').textContent=state?.coins||0;$('tickets').textContent=state?.tickets||0;}
+function screen(id){document.querySelectorAll('main>.screen').forEach(x=>x.classList.add('hidden'));$(id).classList.remove('hidden');activeScreen=id;}
+function toast(s){const t=$('toast');t.textContent=s;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),2200);}
+function creatureCard(c,selectable=false,i=0){return `<article class="starter-card ${selectable?'selectable':''}" ${selectable?`data-starter="${i}"`:''}><div class="creature-art ${String(c.bg||'').endsWith('-bg')?c.bg:typeBg(c.type)}">${creatureArt(c)}</div><h3>${c.name}</h3><span class="type ${String(c.type).toLowerCase()}">${c.type} TYPE · LV. ${c.level||5}</span><p>${c.desc||'A wild Lafdamon ready to battle.'}</p>${selectable?'<button class="primary choose-starter">Choose partner</button>':`<p>❤️ ${c.hp}/${c.maxHp} HP · ⚔️ ${c.atk} ATK</p>`}</article>`;}
+function typeBg(t){return ({Fire:'fire-bg',Grass:'grass-bg',Water:'water-bg',Electric:'water-bg',Ghost:'grass-bg',Rock:'fire-bg',Fighting:'fire-bg',Steel:'water-bg',Psychic:'grass-bg'})[t]||'water-bg';}
+function creatureArt(c){
+ const type=c.type||'Water',char=c.character;
+ const shell=(body,accent='#fff')=>`<svg viewBox="0 0 160 140" role="img" aria-label="${c.name}" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g${char||type}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${accent}"/><stop offset="1" stop-color="#26364b"/></linearGradient><filter id="sh${char||type}"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#182638" flood-opacity=".32"/></filter></defs><ellipse cx="80" cy="126" rx="43" ry="8" fill="#1c2c3d" opacity=".18"/>${body}</svg>`;
+ if(char==='noman')return shell(`<g filter="url(#shnoman)"><path d="M39 119 Q39 82 52 64 L45 30 Q80 4 115 30 L108 66 Q123 87 121 119Z" fill="#343b66" stroke="#202744" stroke-width="5"/><path d="M48 55 Q80 35 112 55 L105 88 Q80 108 55 88Z" fill="#20243d" stroke="#151a2b" stroke-width="4"/><path d="M58 68 L73 62 L68 78Z M102 68 L87 62 L92 78Z" fill="#aef6ff"/><path d="M70 94 Q80 101 91 94" stroke="#d3d8ff" stroke-width="4" fill="none"/><path d="M51 28 L40 9 L66 19 M109 28 L122 9 L96 19" fill="#555d91" stroke="#202744" stroke-width="4"/></g>`,'#aeb8ff');
+ if(char==='aiyush')return shell(`<g filter="url(#shaiyush)"><path d="M38 116 Q34 81 51 61 L53 38 Q80 15 107 38 L111 63 Q128 85 120 116Z" fill="#ed7b37" stroke="#793e2c" stroke-width="5"/><path d="M52 46 Q80 15 109 45 L103 58 Q80 49 57 59Z" fill="#273e70" stroke="#182a4c" stroke-width="4"/><path d="M57 76 Q80 66 103 76 L99 96 Q80 109 61 96Z" fill="#ffe2bf"/><circle cx="68" cy="78" r="4" fill="#24364d"/><circle cx="92" cy="78" r="4" fill="#24364d"/><path d="M68 93 Q80 101 92 93" fill="none" stroke="#793e2c" stroke-width="4"/><path d="M40 91 L17 106 M120 91 L143 106" stroke="#273e70" stroke-width="10" stroke-linecap="round"/><path d="M61 117 L56 132 M99 117 L104 132" stroke="#273e70" stroke-width="10" stroke-linecap="round"/></g>`,'#ffb45e');
+ if(char==='huhmad')return shell(`<g filter="url(#shhuhmad)"><path d="M33 95 Q22 58 52 43 L43 18 L68 32 L80 8 L91 33 L119 16 L110 47 Q140 73 119 106 Q80 134 43 108Z" fill="#f2d34d" stroke="#785b28" stroke-width="5"/><path d="M58 68 L70 57 L74 74Z M102 68 L90 57 L86 74Z" fill="#fff" stroke="#785b28" stroke-width="3"/><circle cx="67" cy="68" r="4" fill="#27384d"/><circle cx="93" cy="68" r="4" fill="#27384d"/><path d="M66 91 Q80 106 96 89" fill="none" stroke="#785b28" stroke-width="5"/><path d="M22 52 L9 40 M137 51 L151 37" stroke="#f6ec8a" stroke-width="6" stroke-linecap="round"/></g>`,'#fff07a');
+ if(char==='huss')return shell(`<g filter="url(#shhuss)"><path d="M42 115 Q38 78 53 60 L53 40 Q80 18 107 40 L109 61 Q124 81 118 115Z" fill="#8b694d" stroke="#4e382a" stroke-width="5"/><rect x="46" y="66" width="68" height="42" rx="12" fill="#e9b957" stroke="#76502e" stroke-width="5"/><rect x="56" y="75" width="48" height="25" rx="7" fill="#f9e1a4"/><circle cx="69" cy="85" r="4" fill="#29364b"/><circle cx="91" cy="85" r="4" fill="#29364b"/><path d="M70 96 Q80 102 91 96" stroke="#76502e" stroke-width="3" fill="none"/><path d="M52 38 Q80 12 108 38" fill="#27384d" stroke="#17283b" stroke-width="5"/></g>`,'#f1c979');
+ if(char==='owkick')return shell(`<g filter="url(#showkick)"><path d="M45 116 Q38 83 56 60 L57 38 Q80 17 103 38 L106 64 Q121 84 111 111Z" fill="#4e9ed0" stroke="#24577b" stroke-width="5"/><path d="M51 48 L80 25 L109 48 L99 59 L61 59Z" fill="#f0f5ff" stroke="#24577b" stroke-width="4"/><circle cx="68" cy="76" r="4" fill="#20384e"/><circle cx="92" cy="76" r="4" fill="#20384e"/><path d="M68 91 Q80 99 93 91" fill="none" stroke="#24577b" stroke-width="4"/><path d="M54 108 L25 124 L11 119 M103 108 L131 119 L146 112" stroke="#24577b" stroke-width="11" stroke-linecap="round"/><path d="M80 112 L80 135" stroke="#24577b" stroke-width="11" stroke-linecap="round"/></g>`,'#8bd4f4');
+ if(char==='fahhz')return shell(`<g filter="url(#shfahhz)"><path d="M35 111 Q24 78 51 56 L45 28 L70 43 L84 12 L94 43 L119 28 L108 62 Q132 88 111 116 Q78 132 35 111Z" fill="#d36e49" stroke="#703b35" stroke-width="5"/><path d="M53 73 Q80 57 106 73 L99 96 Q80 108 61 96Z" fill="#ffe0a8"/><circle cx="68" cy="78" r="4" fill="#29364a"/><circle cx="92" cy="78" r="4" fill="#29364a"/><path d="M69 93 Q80 101 92 93" stroke="#703b35" stroke-width="4" fill="none"/><path d="M43 41 Q23 27 29 8 Q48 16 56 34 M111 42 Q132 27 130 8 Q111 17 103 35" fill="#ffbe50" stroke="#a14c37" stroke-width="4"/></g>`,'#ffb27b');
+ if(char==='gajar')return shell(`<g filter="url(#shgajar)"><path d="M47 43 Q80 8 113 43 L105 71 Q80 92 55 71Z" fill="#ff8d37" stroke="#a34e27" stroke-width="5"/><path d="M79 23 Q59 4 52 12 Q60 33 75 39 M81 24 Q83 0 101 7 Q100 28 84 40 M84 27 Q109 14 119 28 Q105 43 86 43" fill="#4aa95a" stroke="#286d43" stroke-width="4"/><path d="M53 72 Q36 91 43 117 Q80 133 117 117 Q124 91 105 72Z" fill="#ff9a40" stroke="#a34e27" stroke-width="5"/><circle cx="68" cy="91" r="4" fill="#29364a"/><circle cx="92" cy="91" r="4" fill="#29364a"/><path d="M68 105 Q80 113 93 105" fill="none" stroke="#a34e27" stroke-width="4"/><path d="M54 118 L49 133 M106 118 L111 133" stroke="#4b7b3f" stroke-width="9" stroke-linecap="round"/></g>`,'#ffb35f');
+ if(char==='ironman')return shell(`<g filter="url(#shironman)"><path d="M45 114 Q40 78 57 59 L57 38 Q80 18 103 38 L103 61 Q120 81 115 114Z" fill="#d9a75d" stroke="#795536" stroke-width="5"/><path d="M54 47 Q80 20 106 47 L99 58 L61 58Z" fill="#fff0d2" stroke="#795536" stroke-width="4"/><circle cx="69" cy="75" r="4" fill="#26364b"/><circle cx="91" cy="75" r="4" fill="#26364b"/><path d="M69 89 Q80 96 92 89" stroke="#795536" stroke-width="4" fill="none"/><path d="M53 95 L37 113 M107 95 L123 111" stroke="#795536" stroke-width="10" stroke-linecap="round"/><path d="M58 106 Q80 116 102 106 L100 130 L60 130Z" fill="#f5f0df" stroke="#795536" stroke-width="4"/><path d="M119 72 L141 72 L141 88 L119 88Z" fill="#9ca8b5" stroke="#4c5968" stroke-width="4"/><path d="M123 72 L137 72" stroke="#f9df7b" stroke-width="3"/></g>`,'#f9dfaa');
+ if(char==='mathsguy')return shell(`<g filter="url(#shmathsguy)"><path d="M43 117 Q39 82 55 62 L55 40 Q80 18 105 40 L105 63 Q122 83 116 117Z" fill="#547fbd" stroke="#29496e" stroke-width="5"/><path d="M53 46 Q80 18 107 46 L100 59 L60 59Z" fill="#3c5b8b" stroke="#29496e" stroke-width="4"/><circle cx="68" cy="76" r="10" fill="none" stroke="#26384e" stroke-width="4"/><circle cx="92" cy="76" r="10" fill="none" stroke="#26384e" stroke-width="4"/><path d="M78 76 L82 76" stroke="#26384e" stroke-width="4"/><path d="M69 98 Q80 105 92 98" fill="none" stroke="#29496e" stroke-width="4"/><path d="M32 39 L20 25 M128 39 L140 25" stroke="#f1d46d" stroke-width="5" stroke-linecap="round"/><text x="80" y="20" text-anchor="middle" font-size="15" font-weight="bold" fill="#f4dc79">∑</text></g>`,'#9ec5ff');
+ // polished original creature families for elemental wild Lafdamons
+ const palette={Fire:['#ff9b45','#d64d36','#ffe08a'],Grass:['#80d66d','#328b4c','#e4ffb3'],Water:['#72d9f2','#287db7','#d6fbff'],Electric:['#ffe36b','#d29b28','#fff8c4'],Ghost:['#c6b7f4','#7064b1','#f5eaff'],Rock:['#c5b6a0','#75634d','#f3e5cc'],Fighting:['#f3a36b','#9a4c38','#ffe0bd'],Steel:['#c5d4e0','#64798e','#f3fbff'],Psychic:['#d3a4ed','#8754a9','#fff0ff']};
+ const [a,b,hi]=palette[type]||palette.Water;
+ const seed=[...String(c.name)].reduce((n,ch)=>n+ch.charCodeAt(0),0),variant=seed%5,stage=c.stage||0;
+ const bodies=[
+  'M34 94 Q20 65 46 43 L42 19 L65 31 L81 8 L96 32 L120 18 L113 51 Q139 77 116 108 Q80 135 44 110Z',
+  'M27 91 Q22 53 54 42 Q48 13 72 23 Q96 4 108 42 Q140 57 128 96 Q108 130 65 119 Q32 117 27 91Z',
+  'M30 88 Q13 69 38 49 L31 27 L57 36 L75 9 L93 36 L121 26 L112 53 Q145 84 113 112 Q80 132 45 112Z',
+  'M25 90 Q28 54 51 48 Q48 18 67 27 L80 7 L94 31 Q121 23 116 52 Q143 71 126 101 Q103 128 68 120 Q35 117 25 90Z',
+  'M32 96 Q14 67 42 47 L57 24 L78 35 L100 17 L119 47 Q143 76 116 109 Q79 137 43 111Z'
+ ];
+ const ornaments=[
+  '<path d="M47 48 L28 19 L59 34 M111 48 L132 19 L101 34" fill="none" stroke="'+hi+'" stroke-width="7" stroke-linecap="round"/>',
+  '<path d="M39 62 Q10 40 12 75 Q26 89 44 82 M120 62 Q148 40 148 75 Q134 89 116 82" fill="'+hi+'" stroke="'+b+'" stroke-width="4"/>',
+  '<path d="M42 48 L25 31 L48 35 M118 48 L135 31 L112 35 M45 100 L24 111 L47 114 M115 100 L136 111 L113 114" fill="'+hi+'" stroke="'+b+'" stroke-width="3"/>',
+  '<path d="M45 55 Q22 37 19 56 Q27 76 47 75 M115 55 Q138 37 141 56 Q133 76 113 75" fill="'+hi+'" stroke="'+b+'" stroke-width="4"/>',
+  '<path d="M48 41 Q36 9 61 20 L76 35 M112 41 Q124 9 99 20 L84 35" fill="'+hi+'" stroke="'+b+'" stroke-width="4"/>'
+ ];
+ const face=type==='Ghost'?`<path d="M49 89 Q80 114 111 89 L111 111 L80 127 L49 111Z" fill="${a}" stroke="${b}" stroke-width="5"/>`:'';
+ const evoGlow=stage?`<circle cx="80" cy="69" r="${42+stage*5}" fill="none" stroke="${hi}" stroke-width="${2+stage}" stroke-dasharray="7 7" opacity=".8"/>`:'';
+ return shell(`<g filter="url(#sh${type})">${evoGlow}${ornaments[variant]}<path d="${bodies[variant]}" fill="${a}" stroke="${b}" stroke-width="${5+stage}"/><path d="M50 49 Q80 27 110 49 L103 66 Q80 77 57 66Z" fill="${hi}" opacity=".9"/><ellipse cx="66" cy
