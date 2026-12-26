@@ -1,85 +1,695 @@
-'use strict';
-const $=id=>document.getElementById(id);
-const SAVE='lafdamons_story_v1';
-const regions=[
- {name:'Dholakpur 2100',desc:'A futuristic city of endless roads, neon signs and skyscrapers.',theme:'city',ticket:'Jungle Ticket',npc:'Professor Baba Tillu',mission:'Meet Professor Baba Tillu and defeat the Dholakpur final trainer.',boss:'Captain Metro',lines:['Welcome to my lab, trainer! I am Professor Baba Tillu. Choose a partner and let the adventure begin!','The city has changed a lot, but the Lafdamons are as mischievous as ever. Explore the roads and find the final trainer!']},
- {name:'Bada Jungle',desc:'A vast green jungle hiding wild Lafdamons and a route to the sea.',theme:'jungle',ticket:'Island Ticket',npc:'Ranger Jhumru',mission:'Find the ranger, collect the lost supply crate and reach the shore.',boss:'Captain Vanraj',lines:['Careful in these trees. Some Lafdamons hide in the thick bushes.','The boat is ready, but first help me recover the supply crate!']},
- {name:'Ajeeb Island',desc:'A strange island full of unusual creatures, winding paths and secrets.',theme:'island',ticket:'Cave Ticket',npc:'Explorer Tiklu',mission:'Explore the island and discover the hidden entrance to Kala Ghufa.',boss:'Captain Samundar',lines:['People say the island changes its paths when nobody is looking.','I found crystal dust on the northern trail. It must lead somewhere underground.']},
- {name:'Kala Ghufa',desc:'A deep cave system illuminated by enormous glowing crystals.',theme:'cave',ticket:'Electricity Ticket',npc:'Dr. Chamak',mission:'Investigate the crystal chamber and locate the entrance to Bijli Duniya.',boss:'Captain Shila',lines:['These crystals are humming. That energy is not natural.','The tunnel below this chamber leads to a place that never sleeps: Bijli Duniya.']},
- {name:'Bijli Duniya',desc:'A brilliant electric world powered by lightning and strange machines.',theme:'electric',ticket:'Haunted Mansion Ticket',npc:'Engineer Current',mission:'Restore the power core and earn a seat on the flight to Dholakpur.',boss:'Captain Voltage',lines:['The power grid has been unstable since the crystals started glowing.','Your flight is ready. I hope the skies stay clear on the way home.']},
- {name:'Bhootiya Mehal',desc:'A haunted mansion where your crashed flight has brought you face to face with a ghost.',theme:'haunted',ticket:'Final Region Pass',npc:'Bhoot Bawla',mission:'Explore the mansion, uncover who caused the crash and challenge its master.',boss:'The Phantom',lines:['You should not have landed here. The mansion has been waiting for a visitor.','The ghost brought down your flight. But why? Find the answer inside.']}
+"use strict";
+const $ = (id) => document.getElementById(id);
+const SAVE = "lafdamons_story_v1";
+const regions = [
+  {
+    name: "Dholakpur 2100",
+    desc: "A futuristic city of endless roads, neon signs and skyscrapers.",
+    theme: "city",
+    ticket: "Jungle Ticket",
+    npc: "Professor Baba Tillu",
+    mission:
+      "Meet Professor Baba Tillu and defeat the Dholakpur final trainer.",
+    boss: "Captain Metro",
+    lines: [
+      "Welcome to my lab, trainer! I am Professor Baba Tillu. Choose a partner and let the adventure begin!",
+      "The city has changed a lot, but the Lafdamons are as mischievous as ever. Explore the roads and find the final trainer!",
+    ],
+  },
+  {
+    name: "Bada Jungle",
+    desc: "A vast green jungle hiding wild Lafdamons and a route to the sea.",
+    theme: "jungle",
+    ticket: "Island Ticket",
+    npc: "Ranger Jhumru",
+    mission:
+      "Find the ranger, collect the lost supply crate and reach the shore.",
+    boss: "Captain Vanraj",
+    lines: [
+      "Careful in these trees. Some Lafdamons hide in the thick bushes.",
+      "The boat is ready, but first help me recover the supply crate!",
+    ],
+  },
+  {
+    name: "Ajeeb Island",
+    desc: "A strange island full of unusual creatures, winding paths and secrets.",
+    theme: "island",
+    ticket: "Cave Ticket",
+    npc: "Explorer Tiklu",
+    mission:
+      "Explore the island and discover the hidden entrance to Kala Ghufa.",
+    boss: "Captain Samundar",
+    lines: [
+      "People say the island changes its paths when nobody is looking.",
+      "I found crystal dust on the northern trail. It must lead somewhere underground.",
+    ],
+  },
+  {
+    name: "Kala Ghufa",
+    desc: "A deep cave system illuminated by enormous glowing crystals.",
+    theme: "cave",
+    ticket: "Electricity Ticket",
+    npc: "Dr. Chamak",
+    mission:
+      "Investigate the crystal chamber and locate the entrance to Bijli Duniya.",
+    boss: "Captain Shila",
+    lines: [
+      "These crystals are humming. That energy is not natural.",
+      "The tunnel below this chamber leads to a place that never sleeps: Bijli Duniya.",
+    ],
+  },
+  {
+    name: "Bijli Duniya",
+    desc: "A brilliant electric world powered by lightning and strange machines.",
+    theme: "electric",
+    ticket: "Haunted Mansion Ticket",
+    npc: "Engineer Current",
+    mission:
+      "Restore the power core and earn a seat on the flight to Dholakpur.",
+    boss: "Captain Voltage",
+    lines: [
+      "The power grid has been unstable since the crystals started glowing.",
+      "Your flight is ready. I hope the skies stay clear on the way home.",
+    ],
+  },
+  {
+    name: "Bhootiya Mehal",
+    desc: "A haunted mansion where your crashed flight has brought you face to face with a ghost.",
+    theme: "haunted",
+    ticket: "Final Region Pass",
+    npc: "Bhoot Bawla",
+    mission:
+      "Explore the mansion, uncover who caused the crash and challenge its master.",
+    boss: "The Phantom",
+    lines: [
+      "You should not have landed here. The mansion has been waiting for a visitor.",
+      "The ghost brought down your flight. But why? Find the answer inside.",
+    ],
+  },
 ];
-const starterDefs=[
- {name:'Flambun',type:'Fire',emoji:'🐰',bg:'fire',desc:'A two-legged orange rabbit with a white belly and a flame-tipped tail.',hp:44,atk:12,evolutions:[['Pyrohop',16,'🐇'],['Inferobun',36,'🔥']]},
- {name:'Bushroot',type:'Grass',emoji:'🌿',bg:'grass',desc:'A leafy bush with stick arms and sturdy root legs.',hp:50,atk:10,evolutions:[['Thornbush',16,'🌳'],['Treemonstr',36,'🌲']]},
- {name:'Aquafin',type:'Water',emoji:'🐟',bg:'water',desc:'A bright blue fish with quick fins and a powerful tail.',hp:42,atk:13,evolutions:[['Aquazor',16,'🐠'],['Hydragon',36,'🐉']]}
+const starterDefs = [
+  {
+    name: "Flambun",
+    type: "Fire",
+    emoji: "🐰",
+    bg: "fire",
+    desc: "A two-legged orange rabbit with a white belly and a flame-tipped tail.",
+    hp: 44,
+    atk: 12,
+    evolutions: [
+      ["Pyrohop", 16, "🐇"],
+      ["Inferobun", 36, "🔥"],
+    ],
+  },
+  {
+    name: "Bushroot",
+    type: "Grass",
+    emoji: "🌿",
+    bg: "grass",
+    desc: "A leafy bush with stick arms and sturdy root legs.",
+    hp: 50,
+    atk: 10,
+    evolutions: [
+      ["Thornbush", 16, "🌳"],
+      ["Treemonstr", 36, "🌲"],
+    ],
+  },
+  {
+    name: "Aquafin",
+    type: "Water",
+    emoji: "🐟",
+    bg: "water",
+    desc: "A bright blue fish with quick fins and a powerful tail.",
+    hp: 42,
+    atk: 13,
+    evolutions: [
+      ["Aquazor", 16, "🐠"],
+      ["Hydragon", 36, "🐉"],
+    ],
+  },
 ];
-const wildNames={Fire:['Cindercub','Emberling','Scorchick','Blazetail','Flarekit','Ashpup','Torchimp'],Grass:['Mossbit','Twiggle','Leaflet','Thornip','Fernip','Acornox','Bloomlet'],Water:['Bubblit','Finnyx','Driplet','Coraloo','Splashfin','Shellyp','Rilloo'],Electric:['Voltiny','Zaplet','Coilbug','Zinglet','Ampup'],Ghost:['Wispup','Boolet','Shadeling','Hauntlet','Phantip'],Rock:['Pebblit','Craglet','Rumblet','Bouldo','Pebblisk']};
+const wildNames = {
+  Psychic: ["Prismanta"],
+  Fire: [
+    "Cindercub",
+    "Emberling",
+    "Scorchick",
+    "Blazetail",
+    "Flarekit",
+    "Ashpup",
+    "Torchimp",
+  ],
+  Grass: [
+    "Mossbit",
+    "Twiggle",
+    "Leaflet",
+    "Thornip",
+    "Fernip",
+    "Acornox",
+    "Bloomlet",
+  ],
+  Water: [
+    "Bubblit",
+    "Finnyx",
+    "Driplet",
+    "Coraloo",
+    "Splashfin",
+    "Shellyp",
+    "Rilloo",
+  ],
+  Electric: ["Voltiny", "Zaplet", "Coilbug", "Zinglet", "Ampup"],
+  Ghost: ["Wispup", "Boolet", "Shadeling", "Hauntlet", "Phantip"],
+  Rock: ["Pebblit", "Craglet", "Rumblet", "Bouldo", "Pebblisk"],
+};
 // Original character-inspired Lafdamons. Each has exactly three stages.
-const characterMons=[
- {name:'No-Man',type:'Ghost',emoji:'🎭',character:'noman',desc:'A mysterious masked wanderer wrapped in a midnight cloak.',evolutions:[['No-Maniac',16,'🌀'],['NullKnight',36,'🌑']]},
- {name:'Ai-yush',type:'Fire',emoji:'🧢',character:'aiyush',desc:'A quick-footed challenger with a blazing crest and sporty gear.',evolutions:[['Ayushift',16,'🔥'],['Ayushura',36,'☄️']]},
- {name:'Huh? Mad!',type:'Electric',emoji:'🤪',character:'huhmad',desc:'A wild-eyed prankster creature crackling with unpredictable energy.',evolutions:[['Huhazard',16,'⚡'],['Madstorm',36,'🌩️']]},
- {name:'Huss Huss Un',type:'Rock',emoji:'🍱',character:'huss',desc:'A sturdy tiffin-box guardian with a fearless, comic attitude.',evolutions:[['Huss Hurrican',16,'🥡'],['Husscalibur',36,'🛡️']]},
- {name:'Ow Kick',type:'Fighting',emoji:'🥋',character:'owkick',desc:'A spring-loaded martial creature built around powerful kicks.',evolutions:[['Kicklash',16,'💥'],['Owstrike',36,'🥊']]},
- {name:'FAHH-z',type:'Fire',emoji:'💨',character:'fahhz',desc:'A fast, smoky trickster that leaves a streak of glowing sparks.',evolutions:[['Fazzle',16,'✨'],['Fahrenox',36,'🌋']]},
- {name:'Gajar Badmosh',type:'Grass',emoji:'🥕',character:'gajar',desc:'A mischievous carrot rogue with leafy hair and a cheeky grin.',evolutions:[['Gajarogue',16,'🥕'],['Carrotron',36,'🌱']]},
- {name:'Ironman',type:'Steel',emoji:'🧺',character:'ironman',desc:'A dhoti-and-shirt-wearing laundry ironer who carries a mighty pressing iron.',evolutions:[['Pressman',16,'♨️'],['Iron Maharaj',36,'👑']]},
- {name:'MathsGuy',type:'Psychic',emoji:'📐',character:'mathsguy',desc:'A clever maths mentor creature surrounded by floating number-runes.',evolutions:[['Mathlete',16,'➗'],['Mathmagus',36,'🔢']]}
+const characterMons = [
+  {
+    name: "No-Man",
+    type: "Ghost",
+    emoji: "🎭",
+    character: "noman",
+    desc: "A mysterious masked wanderer wrapped in a midnight cloak.",
+    evolutions: [
+      ["No-Maniac", 16, "🌀"],
+      ["NullKnight", 36, "🌑"],
+    ],
+  },
+  {
+    name: "Ai-yush",
+    type: "Fire",
+    emoji: "🧢",
+    character: "aiyush",
+    desc: "A quick-footed challenger with a blazing crest and sporty gear.",
+    evolutions: [
+      ["Ayushift", 16, "🔥"],
+      ["Ayushura", 36, "☄️"],
+    ],
+  },
+  {
+    name: "Huh? Mad!",
+    type: "Electric",
+    emoji: "🤪",
+    character: "huhmad",
+    desc: "A wild-eyed prankster creature crackling with unpredictable energy.",
+    evolutions: [
+      ["Huhazard", 16, "⚡"],
+      ["Madstorm", 36, "🌩️"],
+    ],
+  },
+  {
+    name: "Huss Huss Un",
+    type: "Rock",
+    emoji: "🍱",
+    character: "huss",
+    desc: "A sturdy tiffin-box guardian with a fearless, comic attitude.",
+    evolutions: [
+      ["Huss Hurrican", 16, "🥡"],
+      ["Husscalibur", 36, "🛡️"],
+    ],
+  },
+  {
+    name: "Ow Kick",
+    type: "Fighting",
+    emoji: "🥋",
+    character: "owkick",
+    desc: "A spring-loaded martial creature built around powerful kicks.",
+    evolutions: [
+      ["Kicklash", 16, "💥"],
+      ["Owstrike", 36, "🥊"],
+    ],
+  },
+  {
+    name: "FAHH-z",
+    type: "Fire",
+    emoji: "💨",
+    character: "fahhz",
+    desc: "A fast, smoky trickster that leaves a streak of glowing sparks.",
+    evolutions: [
+      ["Fazzle", 16, "✨"],
+      ["Fahrenox", 36, "🌋"],
+    ],
+  },
+  {
+    name: "Gajar Badmosh",
+    type: "Grass",
+    emoji: "🥕",
+    character: "gajar",
+    desc: "A mischievous carrot rogue with leafy hair and a cheeky grin.",
+    evolutions: [
+      ["Gajarogue", 16, "🥕"],
+      ["Carrotron", 36, "🌱"],
+    ],
+  },
+  {
+    name: "Ironman",
+    type: "Steel",
+    emoji: "🧺",
+    character: "ironman",
+    desc: "A dhoti-and-shirt-wearing laundry ironer who carries a mighty pressing iron.",
+    evolutions: [
+      ["Pressman", 16, "♨️"],
+      ["Iron Maharaj", 36, "👑"],
+    ],
+  },
+  {
+    name: "MathsGuy",
+    type: "Psychic",
+    emoji: "📐",
+    character: "mathsguy",
+    desc: "A clever maths mentor creature surrounded by floating number-runes.",
+    evolutions: [
+      ["Mathlete", 16, "➗"],
+      ["Mathmagus", 36, "🔢"],
+    ],
+  },
 ];
 // 16 two-stage lines, 20 additional three-stage lines plus the 3 starters and 9 character lines = 48 species / 128 forms.
-const evolutionDex={
- // Five existing wild species are three-stage.
- Cindercub:[['Cinderclaw',16,'🔥'],['Pyrolynx',36,'🐅']], Mossbit:[['Mossling',16,'🌿'],['Verdantaur',36,'🌳']], Bubblit:[['Bubblisk',16,'💧'],['Tsunamite',36,'🌊']], Voltiny:[['Voltiger',16,'⚡'],['Thundrake',36,'🐉']], Wispup:[['Wispirit',16,'👻'],['Phantasmor',36,'🌌']],
- // Remaining sixteen original wild lines have one evolution.
- Emberling:[['Emberox',24,'🔥']], Scorchick:[['Scorchowl',24,'🦉']], Blazetail:[['Blazehound',24,'🐺']], Twiggle:[['Twigrove',24,'🌳']], Leaflet:[['Leaflare',24,'🍃']], Thornip:[['Thornox',24,'🌵']], Finnyx:[['Finshark',24,'🦈']], Driplet:[['Drizzilla',24,'🌧️']], Coraloo:[['Coralord',24,'🪸']], Zaplet:[['Zapwing',24,'⚡']], Coilbug:[['Coilossus',24,'🪲']], Boolet:[['Booquake',24,'👻']], Shadeling:[['Shadefang',24,'🌑']], Pebblit:[['Pebblord',24,'🪨']], Craglet:[['Cragoyle',24,'🗿']], Rumblet:[['Rumbleon',24,'⛰️']],
- // Fifteen new three-stage species.
- Flarekit:[['Flarelynx',16,'🔥'],['Solarclaw',36,'☀️']], Ashpup:[['Ashhound',16,'🌋'],['Volcanox',36,'🌋']], Torchimp:[['Torchilla',16,'🔥'],['Magmajape',36,'🦍']], Fernip:[['Fernox',16,'🍃'],['Sylvabloom',36,'🌺']], Acornox:[['Oakorn',16,'🌰'],['Elderbark',36,'🌳']], Bloomlet:[['Bloomora',16,'🌸'],['Floraking',36,'🌼']], Splashfin:[['Splashray',16,'💦'],['Abyssail',36,'🌊']], Shellyp:[['Shelladon',16,'🐚'],['Tortide',36,'🐢']], Rilloo:[['Rillodon',16,'💧'],['Riverex',36,'🌊']], Zinglet:[['Zingor',16,'⚡'],['Voltusk',36,'⚡']], Ampup:[['Ampwolf',16,'🔋'],['Overvolt',36,'🌩️']], Hauntlet:[['Hauntusk',16,'👻'],['Dreadwisp',36,'💀']], Phantip:[['Phantusk',16,'🌫️'],['Spectragon',36,'🐉']], Bouldo:[['Boulderox',16,'🪨'],['Mountainox',36,'⛰️']], Pebblisk:[['Pebblord',16,'🪨'],['Titanolith',36,'💎']]
+const evolutionDex = {
+  // Five existing wild species are three-stage.
+  Cindercub: [
+    ["Cinderclaw", 16, "🔥"],
+    ["Pyrolynx", 36, "🐅"],
+  ],
+  Mossbit: [
+    ["Mossling", 16, "🌿"],
+    ["Verdantaur", 36, "🌳"],
+  ],
+  Bubblit: [
+    ["Bubblisk", 16, "💧"],
+    ["Tsunamite", 36, "🌊"],
+  ],
+  Voltiny: [
+    ["Voltiger", 16, "⚡"],
+    ["Thundrake", 36, "🐉"],
+  ],
+  Wispup: [
+    ["Wispirit", 16, "👻"],
+    ["Phantasmor", 36, "🌌"],
+  ],
+  // Remaining sixteen original wild lines have one evolution.
+  Emberling: [["Emberox", 24, "🔥"]],
+  Scorchick: [["Scorchowl", 24, "🦉"]],
+  Blazetail: [["Blazehound", 24, "🐺"]],
+  Twiggle: [["Twigrove", 24, "🌳"]],
+  Leaflet: [["Leaflare", 24, "🍃"]],
+  Thornip: [["Thornox", 24, "🌵"]],
+  Finnyx: [["Finshark", 24, "🦈"]],
+  Driplet: [["Drizzilla", 24, "🌧️"]],
+  Coraloo: [["Coralord", 24, "🪸"]],
+  Zaplet: [["Zapwing", 24, "⚡"]],
+  Coilbug: [["Coilossus", 24, "🪲"]],
+  Boolet: [["Booquake", 24, "👻"]],
+  Shadeling: [["Shadefang", 24, "🌑"]],
+  Pebblit: [["Pebblord", 24, "🪨"]],
+  Craglet: [["Cragoyle", 24, "🗿"]],
+  Rumblet: [["Rumbleon", 24, "⛰️"]],
+  // Fifteen new three-stage species.
+  Flarekit: [
+    ["Flarelynx", 16, "🔥"],
+    ["Solarclaw", 36, "☀️"],
+  ],
+  Ashpup: [
+    ["Ashhound", 16, "🌋"],
+    ["Volcanox", 36, "🌋"],
+  ],
+  Torchimp: [
+    ["Torchilla", 16, "🔥"],
+    ["Magmajape", 36, "🦍"],
+  ],
+  Fernip: [
+    ["Fernox", 16, "🍃"],
+    ["Sylvabloom", 36, "🌺"],
+  ],
+  Acornox: [
+    ["Oakorn", 16, "🌰"],
+    ["Elderbark", 36, "🌳"],
+  ],
+  Bloomlet: [
+    ["Bloomora", 16, "🌸"],
+    ["Floraking", 36, "🌼"],
+  ],
+  Splashfin: [
+    ["Splashray", 16, "💦"],
+    ["Abyssail", 36, "🌊"],
+  ],
+  Shellyp: [
+    ["Shelladon", 16, "🐚"],
+    ["Tortide", 36, "🐢"],
+  ],
+  Rilloo: [
+    ["Rillodon", 16, "💧"],
+    ["Riverex", 36, "🌊"],
+  ],
+  Zinglet: [
+    ["Zingor", 16, "⚡"],
+    ["Voltusk", 36, "⚡"],
+  ],
+  Ampup: [
+    ["Ampwolf", 16, "🔋"],
+    ["Overvolt", 36, "🌩️"],
+  ],
+  Hauntlet: [
+    ["Hauntusk", 16, "👻"],
+    ["Dreadwisp", 36, "💀"],
+  ],
+  Phantip: [
+    ["Phantusk", 16, "🌫️"],
+    ["Spectragon", 36, "🐉"],
+  ],
+  Bouldo: [
+    ["Boulderox", 16, "🪨"],
+    ["Mountainox", 36, "⛰️"],
+  ],
+  Pebblisk: [
+    ["Pebblord", 16, "🪨"],
+    ["Titanolith", 36, "💎"],
+  ],
 };
-characterMons.forEach(m=>{evolutionDex[m.name]=m.evolutions;});
-const rosterSpecies=48, rosterForms=128;
-const icons={Fire:'🔥',Grass:'🌿',Water:'💧',Electric:'⚡',Ghost:'👻',Rock:'🪨',Fighting:'🥋',Steel:'🧺',Psychic:'📐'};
-const attacks={Fire:[['Spark Hop',10,'A quick fiery leap'],['Tail Flick',13,'A flaming tail swipe'],['Ember Burst',17,'A burst of hot embers'],['Inferno Rush',23,'A powerful flame charge']],Grass:[['Vine Tap',9,'A quick vine strike'],['Root Snare',13,'Roots trap the target'],['Leaf Storm',17,'A swirl of sharp leaves'],['Thornquake',22,'A heavy thorny slam']],Water:[['Bubble Pop',10,'A burst of bubbles'],['Fin Slice',13,'A sharp fin attack'],['Water Jet',18,'A focused water blast'],['Tidal Crash',23,'A crashing wave']],Electric:[['Static Peck',10,'A tiny electric jolt'],['Spark Dash',14,'A fast electric dash'],['Thunder Ring',18,'A ring of lightning'],['Volt Crash',24,'A powerful electric strike']],Ghost:[['Spooky Tap',9,'A ghostly touch'],['Mist Veil',13,'A confusing mist'],['Night Howl',18,'A chilling wave'],['Phantom Pulse',23,'A ghostly pulse']],Rock:[['Pebble Toss',10,'A flying pebble'],['Rock Bash',14,'A heavy bash'],['Stone Roll',18,'A rolling attack'],['Quake Break',23,'A ground-shaking strike']],Fighting:[['Quick Jab',10,'A fast close-range strike'],['Roundhouse',14,'A spinning kick'],['Combo Rush',19,'A rapid combo'],['Meteor Kick',24,'A heavy finishing kick']],Steel:[['Iron Tap',10,'A firm metal strike'],['Press Slam',14,'A heavy pressing blow'],['Steam Burst',18,'A burst of hot steam'],['Royal Press',24,'A mighty iron press']],Psychic:[['Number Pop',10,'A floating number strikes'],['Angle Twist',14,'A geometry trick'],['Mind Matrix',19,'A mental energy wave'],['Formula Force',24,'A powerful equation blast']]};
-let state=null,activeScreen='welcome',battle=null,selectedStarter=0,dialogueQueue=[],dialogueDone=null,toastTimer;
-function fresh(){return {username:'Trainer',coins:30,tickets:0,region:0,x:3,y:4,party:[],box:[],active:0,cleared:[],wins:0,encounters:0,missions:[],flags:{},collected:[],caught:0,potions:3};}
-function safeStorageGet(key){try{return window.localStorage.getItem(key);}catch(e){console.warn('Storage unavailable:',e);return null;}}
-function safeStorageSet(key,value){try{window.localStorage.setItem(key,value);return true;}catch(e){console.warn('Could not save progress:',e);return false;}}
-function safeStorageRemove(key){try{window.localStorage.removeItem(key);}catch(e){console.warn('Could not clear saved progress:',e);}}
-function save(){safeStorageSet(SAVE,JSON.stringify(state));updateTop();}
-function load(){try{const x=JSON.parse(safeStorageGet(SAVE));if(x&&Array.isArray(x.party))return {...fresh(),...x};}catch(e){console.warn('Could not load saved progress:',e);}return fresh();}
-function updateTop(){$('coins').textContent=state?.coins||0;$('tickets').textContent=state?.tickets||0;}
-function screen(id){document.querySelectorAll('main>.screen').forEach(x=>x.classList.add('hidden'));$(id).classList.remove('hidden');activeScreen=id;}
-function toast(s){const t=$('toast');t.textContent=s;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),2200);}
-function creatureCard(c,selectable=false,i=0){return `<article class="starter-card ${selectable?'selectable':''}" ${selectable?`data-starter="${i}"`:''}><div class="creature-art ${String(c.bg||'').endsWith('-bg')?c.bg:typeBg(c.type)}">${creatureArt(c)}</div><h3>${c.name}</h3><span class="type ${String(c.type).toLowerCase()}">${c.type} TYPE · LV. ${c.level||5}</span><p>${c.desc||'A wild Lafdamon ready to battle.'}</p>${selectable?'<button class="primary choose-starter">Choose partner</button>':`<p>❤️ ${c.hp}/${c.maxHp} HP · ⚔️ ${c.atk} ATK</p>`}</article>`;}
-function typeBg(t){return ({Fire:'fire-bg',Grass:'grass-bg',Water:'water-bg',Electric:'water-bg',Ghost:'grass-bg',Rock:'fire-bg',Fighting:'fire-bg',Steel:'water-bg',Psychic:'grass-bg'})[t]||'water-bg';}
-function creatureArt(c){
- const type=c.type||'Water',char=c.character;
- const shell=(body,accent='#fff')=>`<svg viewBox="0 0 160 140" role="img" aria-label="${c.name}" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g${char||type}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${accent}"/><stop offset="1" stop-color="#26364b"/></linearGradient><filter id="sh${char||type}"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#182638" flood-opacity=".32"/></filter></defs><ellipse cx="80" cy="126" rx="43" ry="8" fill="#1c2c3d" opacity=".18"/>${body}</svg>`;
- if(char==='noman')return shell(`<g filter="url(#shnoman)"><path d="M39 119 Q39 82 52 64 L45 30 Q80 4 115 30 L108 66 Q123 87 121 119Z" fill="#343b66" stroke="#202744" stroke-width="5"/><path d="M48 55 Q80 35 112 55 L105 88 Q80 108 55 88Z" fill="#20243d" stroke="#151a2b" stroke-width="4"/><path d="M58 68 L73 62 L68 78Z M102 68 L87 62 L92 78Z" fill="#aef6ff"/><path d="M70 94 Q80 101 91 94" stroke="#d3d8ff" stroke-width="4" fill="none"/><path d="M51 28 L40 9 L66 19 M109 28 L122 9 L96 19" fill="#555d91" stroke="#202744" stroke-width="4"/></g>`,'#aeb8ff');
- if(char==='aiyush')return shell(`<g filter="url(#shaiyush)"><path d="M38 116 Q34 81 51 61 L53 38 Q80 15 107 38 L111 63 Q128 85 120 116Z" fill="#ed7b37" stroke="#793e2c" stroke-width="5"/><path d="M52 46 Q80 15 109 45 L103 58 Q80 49 57 59Z" fill="#273e70" stroke="#182a4c" stroke-width="4"/><path d="M57 76 Q80 66 103 76 L99 96 Q80 109 61 96Z" fill="#ffe2bf"/><circle cx="68" cy="78" r="4" fill="#24364d"/><circle cx="92" cy="78" r="4" fill="#24364d"/><path d="M68 93 Q80 101 92 93" fill="none" stroke="#793e2c" stroke-width="4"/><path d="M40 91 L17 106 M120 91 L143 106" stroke="#273e70" stroke-width="10" stroke-linecap="round"/><path d="M61 117 L56 132 M99 117 L104 132" stroke="#273e70" stroke-width="10" stroke-linecap="round"/></g>`,'#ffb45e');
- if(char==='huhmad')return shell(`<g filter="url(#shhuhmad)"><path d="M33 95 Q22 58 52 43 L43 18 L68 32 L80 8 L91 33 L119 16 L110 47 Q140 73 119 106 Q80 134 43 108Z" fill="#f2d34d" stroke="#785b28" stroke-width="5"/><path d="M58 68 L70 57 L74 74Z M102 68 L90 57 L86 74Z" fill="#fff" stroke="#785b28" stroke-width="3"/><circle cx="67" cy="68" r="4" fill="#27384d"/><circle cx="93" cy="68" r="4" fill="#27384d"/><path d="M66 91 Q80 106 96 89" fill="none" stroke="#785b28" stroke-width="5"/><path d="M22 52 L9 40 M137 51 L151 37" stroke="#f6ec8a" stroke-width="6" stroke-linecap="round"/></g>`,'#fff07a');
- if(char==='huss')return shell(`<g filter="url(#shhuss)"><path d="M42 115 Q38 78 53 60 L53 40 Q80 18 107 40 L109 61 Q124 81 118 115Z" fill="#8b694d" stroke="#4e382a" stroke-width="5"/><rect x="46" y="66" width="68" height="42" rx="12" fill="#e9b957" stroke="#76502e" stroke-width="5"/><rect x="56" y="75" width="48" height="25" rx="7" fill="#f9e1a4"/><circle cx="69" cy="85" r="4" fill="#29364b"/><circle cx="91" cy="85" r="4" fill="#29364b"/><path d="M70 96 Q80 102 91 96" stroke="#76502e" stroke-width="3" fill="none"/><path d="M52 38 Q80 12 108 38" fill="#27384d" stroke="#17283b" stroke-width="5"/></g>`,'#f1c979');
- if(char==='owkick')return shell(`<g filter="url(#showkick)"><path d="M45 116 Q38 83 56 60 L57 38 Q80 17 103 38 L106 64 Q121 84 111 111Z" fill="#4e9ed0" stroke="#24577b" stroke-width="5"/><path d="M51 48 L80 25 L109 48 L99 59 L61 59Z" fill="#f0f5ff" stroke="#24577b" stroke-width="4"/><circle cx="68" cy="76" r="4" fill="#20384e"/><circle cx="92" cy="76" r="4" fill="#20384e"/><path d="M68 91 Q80 99 93 91" fill="none" stroke="#24577b" stroke-width="4"/><path d="M54 108 L25 124 L11 119 M103 108 L131 119 L146 112" stroke="#24577b" stroke-width="11" stroke-linecap="round"/><path d="M80 112 L80 135" stroke="#24577b" stroke-width="11" stroke-linecap="round"/></g>`,'#8bd4f4');
- if(char==='fahhz')return shell(`<g filter="url(#shfahhz)"><path d="M35 111 Q24 78 51 56 L45 28 L70 43 L84 12 L94 43 L119 28 L108 62 Q132 88 111 116 Q78 132 35 111Z" fill="#d36e49" stroke="#703b35" stroke-width="5"/><path d="M53 73 Q80 57 106 73 L99 96 Q80 108 61 96Z" fill="#ffe0a8"/><circle cx="68" cy="78" r="4" fill="#29364a"/><circle cx="92" cy="78" r="4" fill="#29364a"/><path d="M69 93 Q80 101 92 93" stroke="#703b35" stroke-width="4" fill="none"/><path d="M43 41 Q23 27 29 8 Q48 16 56 34 M111 42 Q132 27 130 8 Q111 17 103 35" fill="#ffbe50" stroke="#a14c37" stroke-width="4"/></g>`,'#ffb27b');
- if(char==='gajar')return shell(`<g filter="url(#shgajar)"><path d="M47 43 Q80 8 113 43 L105 71 Q80 92 55 71Z" fill="#ff8d37" stroke="#a34e27" stroke-width="5"/><path d="M79 23 Q59 4 52 12 Q60 33 75 39 M81 24 Q83 0 101 7 Q100 28 84 40 M84 27 Q109 14 119 28 Q105 43 86 43" fill="#4aa95a" stroke="#286d43" stroke-width="4"/><path d="M53 72 Q36 91 43 117 Q80 133 117 117 Q124 91 105 72Z" fill="#ff9a40" stroke="#a34e27" stroke-width="5"/><circle cx="68" cy="91" r="4" fill="#29364a"/><circle cx="92" cy="91" r="4" fill="#29364a"/><path d="M68 105 Q80 113 93 105" fill="none" stroke="#a34e27" stroke-width="4"/><path d="M54 118 L49 133 M106 118 L111 133" stroke="#4b7b3f" stroke-width="9" stroke-linecap="round"/></g>`,'#ffb35f');
- if(char==='ironman')return shell(`<g filter="url(#shironman)"><path d="M45 114 Q40 78 57 59 L57 38 Q80 18 103 38 L103 61 Q120 81 115 114Z" fill="#d9a75d" stroke="#795536" stroke-width="5"/><path d="M54 47 Q80 20 106 47 L99 58 L61 58Z" fill="#fff0d2" stroke="#795536" stroke-width="4"/><circle cx="69" cy="75" r="4" fill="#26364b"/><circle cx="91" cy="75" r="4" fill="#26364b"/><path d="M69 89 Q80 96 92 89" stroke="#795536" stroke-width="4" fill="none"/><path d="M53 95 L37 113 M107 95 L123 111" stroke="#795536" stroke-width="10" stroke-linecap="round"/><path d="M58 106 Q80 116 102 106 L100 130 L60 130Z" fill="#f5f0df" stroke="#795536" stroke-width="4"/><path d="M119 72 L141 72 L141 88 L119 88Z" fill="#9ca8b5" stroke="#4c5968" stroke-width="4"/><path d="M123 72 L137 72" stroke="#f9df7b" stroke-width="3"/></g>`,'#f9dfaa');
- if(char==='mathsguy')return shell(`<g filter="url(#shmathsguy)"><path d="M43 117 Q39 82 55 62 L55 40 Q80 18 105 40 L105 63 Q122 83 116 117Z" fill="#547fbd" stroke="#29496e" stroke-width="5"/><path d="M53 46 Q80 18 107 46 L100 59 L60 59Z" fill="#3c5b8b" stroke="#29496e" stroke-width="4"/><circle cx="68" cy="76" r="10" fill="none" stroke="#26384e" stroke-width="4"/><circle cx="92" cy="76" r="10" fill="none" stroke="#26384e" stroke-width="4"/><path d="M78 76 L82 76" stroke="#26384e" stroke-width="4"/><path d="M69 98 Q80 105 92 98" fill="none" stroke="#29496e" stroke-width="4"/><path d="M32 39 L20 25 M128 39 L140 25" stroke="#f1d46d" stroke-width="5" stroke-linecap="round"/><text x="80" y="20" text-anchor="middle" font-size="15" font-weight="bold" fill="#f4dc79">∑</text></g>`,'#9ec5ff');
- // polished original creature families for elemental wild Lafdamons
- const palette={Fire:['#ff9b45','#d64d36','#ffe08a'],Grass:['#80d66d','#328b4c','#e4ffb3'],Water:['#72d9f2','#287db7','#d6fbff'],Electric:['#ffe36b','#d29b28','#fff8c4'],Ghost:['#c6b7f4','#7064b1','#f5eaff'],Rock:['#c5b6a0','#75634d','#f3e5cc'],Fighting:['#f3a36b','#9a4c38','#ffe0bd'],Steel:['#c5d4e0','#64798e','#f3fbff'],Psychic:['#d3a4ed','#8754a9','#fff0ff']};
- const [a,b,hi]=palette[type]||palette.Water;
- const seed=[...String(c.name)].reduce((n,ch)=>n+ch.charCodeAt(0),0),variant=seed%5,stage=c.stage||0;
- const bodies=[
-  'M34 94 Q20 65 46 43 L42 19 L65 31 L81 8 L96 32 L120 18 L113 51 Q139 77 116 108 Q80 135 44 110Z',
-  'M27 91 Q22 53 54 42 Q48 13 72 23 Q96 4 108 42 Q140 57 128 96 Q108 130 65 119 Q32 117 27 91Z',
-  'M30 88 Q13 69 38 49 L31 27 L57 36 L75 9 L93 36 L121 26 L112 53 Q145 84 113 112 Q80 132 45 112Z',
-  'M25 90 Q28 54 51 48 Q48 18 67 27 L80 7 L94 31 Q121 23 116 52 Q143 71 126 101 Q103 128 68 120 Q35 117 25 90Z',
-  'M32 96 Q14 67 42 47 L57 24 L78 35 L100 17 L119 47 Q143 76 116 109 Q79 137 43 111Z'
- ];
- const ornaments=[
-  '<path d="M47 48 L28 19 L59 34 M111 48 L132 19 L101 34" fill="none" stroke="'+hi+'" stroke-width="7" stroke-linecap="round"/>',
-  '<path d="M39 62 Q10 40 12 75 Q26 89 44 82 M120 62 Q148 40 148 75 Q134 89 116 82" fill="'+hi+'" stroke="'+b+'" stroke-width="4"/>',
-  '<path d="M42 48 L25 31 L48 35 M118 48 L135 31 L112 35 M45 100 L24 111 L47 114 M115 100 L136 111 L113 114" fill="'+hi+'" stroke="'+b+'" stroke-width="3"/>',
-  '<path d="M45 55 Q22 37 19 56 Q27 76 47 75 M115 55 Q138 37 141 56 Q133 76 113 75" fill="'+hi+'" stroke="'+b+'" stroke-width="4"/>',
-  '<path d="M48 41 Q36 9 61 20 L76 35 M112 41 Q124 9 99 20 L84 35" fill="'+hi+'" stroke="'+b+'" stroke-width="4"/>'
- ];
- const face=type==='Ghost'?`<path d="M49 89 Q80 114 111 89 L111 111 L80 127 L49 111
+characterMons.forEach((m) => {
+  evolutionDex[m.name] = m.evolutions;
+});
+const rosterSpecies = 49,
+  rosterForms = 128;
+const dexRoster = [
+  { name: "Flambun", type: "Fire" },
+  { name: "Bushroot", type: "Grass" },
+  { name: "Aquafin", type: "Water" },
+  { name: "Cindercub", type: "Fire" },
+  { name: "Emberling", type: "Fire" },
+  { name: "Scorchick", type: "Fire" },
+  { name: "Blazetail", type: "Fire" },
+  { name: "Flarekit", type: "Fire" },
+  { name: "Ashpup", type: "Fire" },
+  { name: "Torchimp", type: "Fire" },
+  { name: "Mossbit", type: "Grass" },
+  { name: "Twiggle", type: "Grass" },
+  { name: "Leaflet", type: "Grass" },
+  { name: "Thornip", type: "Grass" },
+  { name: "Fernip", type: "Grass" },
+  { name: "Acornox", type: "Grass" },
+  { name: "Bloomlet", type: "Grass" },
+  { name: "Bubblit", type: "Water" },
+  { name: "Finnyx", type: "Water" },
+  { name: "Driplet", type: "Water" },
+  { name: "Coraloo", type: "Water" },
+  { name: "Splashfin", type: "Water" },
+  { name: "Shellyp", type: "Water" },
+  { name: "Rilloo", type: "Water" },
+  { name: "Voltiny", type: "Electric" },
+  { name: "Zaplet", type: "Electric" },
+  { name: "Coilbug", type: "Electric" },
+  { name: "Zinglet", type: "Electric" },
+  { name: "Ampup", type: "Electric" },
+  { name: "Wispup", type: "Ghost" },
+  { name: "Boolet", type: "Ghost" },
+  { name: "Shadeling", type: "Ghost" },
+  { name: "Hauntlet", type: "Ghost" },
+  { name: "Phantip", type: "Ghost" },
+  { name: "Pebblit", type: "Rock" },
+  { name: "Craglet", type: "Rock" },
+  { name: "Rumblet", type: "Rock" },
+  { name: "Bouldo", type: "Rock" },
+  { name: "Pebblisk", type: "Rock" },
+  { name: "No-Man", type: "Ghost" },
+  { name: "Ai-yush", type: "Fire" },
+  { name: "Huh? Mad!", type: "Electric" },
+  { name: "Huss Huss Un", type: "Rock" },
+  { name: "Ow Kick", type: "Fighting" },
+  { name: "FAHH-z", type: "Fire" },
+  { name: "Gajar Badmosh", type: "Grass" },
+  { name: "Ironman", type: "Steel" },
+  { name: "MathsGuy", type: "Psychic" },
+  { name: "Pyrohop", type: "Unknown" },
+  { name: "Inferobun", type: "Unknown" },
+  { name: "Thornbush", type: "Grass" },
+  { name: "Treemonstr", type: "Unknown" },
+  { name: "Aquazor", type: "Water" },
+  { name: "Hydragon", type: "Unknown" },
+  { name: "No-Maniac", type: "Ghost" },
+  { name: "NullKnight", type: "Unknown" },
+  { name: "Ayushift", type: "Fire" },
+  { name: "Ayushura", type: "Unknown" },
+  { name: "Huhazard", type: "Electric" },
+  { name: "Madstorm", type: "Unknown" },
+  { name: "Huss Hurrican", type: "Rock" },
+  { name: "Husscalibur", type: "Unknown" },
+  { name: "Kicklash", type: "Fighting" },
+  { name: "Owstrike", type: "Unknown" },
+  { name: "Fazzle", type: "Fire" },
+  { name: "Fahrenox", type: "Unknown" },
+  { name: "Gajarogue", type: "Grass" },
+  { name: "Carrotron", type: "Unknown" },
+  { name: "Pressman", type: "Steel" },
+  { name: "Iron Maharaj", type: "Unknown" },
+  { name: "Mathlete", type: "Psychic" },
+  { name: "Mathmagus", type: "Unknown" },
+  { name: "Cinderclaw", type: "Fire" },
+  { name: "Pyrolynx", type: "Fire" },
+  { name: "Mossling", type: "Fire" },
+  { name: "Verdantaur", type: "Fire" },
+  { name: "Bubblisk", type: "Fire" },
+  { name: "Tsunamite", type: "Fire" },
+  { name: "Voltiger", type: "Fire" },
+  { name: "Thundrake", type: "Fire" },
+  { name: "Wispirit", type: "Fire" },
+  { name: "Phantasmor", type: "Fire" },
+  { name: "Emberox", type: "Fire" },
+  { name: "Scorchowl", type: "Fire" },
+  { name: "Blazehound", type: "Fire" },
+  { name: "Twigrove", type: "Fire" },
+  { name: "Leaflare", type: "Fire" },
+  { name: "Thornox", type: "Fire" },
+  { name: "Finshark", type: "Fire" },
+  { name: "Drizzilla", type: "Fire" },
+  { name: "Coralord", type: "Fire" },
+  { name: "Zapwing", type: "Fire" },
+  { name: "Coilossus", type: "Fire" },
+  { name: "Booquake", type: "Fire" },
+  { name: "Shadefang", type: "Fire" },
+  { name: "Pebblord", type: "Fire" },
+  { name: "Cragoyle", type: "Fire" },
+  { name: "Rumbleon", type: "Fire" },
+  { name: "Flarelynx", type: "Fire" },
+  { name: "Solarclaw", type: "Fire" },
+  { name: "Ashhound", type: "Fire" },
+  { name: "Volcanox", type: "Fire" },
+  { name: "Torchilla", type: "Fire" },
+  { name: "Magmajape", type: "Fire" },
+  { name: "Fernox", type: "Fire" },
+  { name: "Sylvabloom", type: "Fire" },
+  { name: "Oakorn", type: "Fire" },
+  { name: "Elderbark", type: "Fire" },
+  { name: "Bloomora", type: "Fire" },
+  { name: "Floraking", type: "Fire" },
+  { name: "Splashray", type: "Fire" },
+  { name: "Abyssail", type: "Fire" },
+  { name: "Shelladon", type: "Fire" },
+  { name: "Tortide", type: "Fire" },
+  { name: "Rillodon", type: "Fire" },
+  { name: "Riverex", type: "Fire" },
+  { name: "Zingor", type: "Fire" },
+  { name: "Voltusk", type: "Fire" },
+  { name: "Ampwolf", type: "Fire" },
+  { name: "Overvolt", type: "Fire" },
+  { name: "Hauntusk", type: "Fire" },
+  { name: "Dreadwisp", type: "Fire" },
+  { name: "Phantusk", type: "Fire" },
+  { name: "Spectragon", type: "Fire" },
+  { name: "Boulderox", type: "Fire" },
+  { name: "Mountainox", type: "Fire" },
+  { name: "Titanolith", type: "Fire" },
+  { name: "Prismanta", type: "Psychic" },
+];
+
+const icons = {
+  Fire: "🔥",
+  Grass: "🌿",
+  Water: "💧",
+  Electric: "⚡",
+  Ghost: "👻",
+  Rock: "🪨",
+  Fighting: "🥋",
+  Steel: "🧺",
+  Psychic: "📐",
+};
+const attacks = {
+  Fire: [
+    ["Spark Hop", 10, "A quick fiery leap"],
+    ["Tail Flick", 13, "A flaming tail swipe"],
+    ["Ember Burst", 17, "A burst of hot embers"],
+    ["Inferno Rush", 23, "A powerful flame charge"],
+  ],
+  Grass: [
+    ["Vine Tap", 9, "A quick vine strike"],
+    ["Root Snare", 13, "Roots trap the target"],
+    ["Leaf Storm", 17, "A swirl of sharp leaves"],
+    ["Thornquake", 22, "A heavy thorny slam"],
+  ],
+  Water: [
+    ["Bubble Pop", 10, "A burst of bubbles"],
+    ["Fin Slice", 13, "A sharp fin attack"],
+    ["Water Jet", 18, "A focused water blast"],
+    ["Tidal Crash", 23, "A crashing wave"],
+  ],
+  Electric: [
+    ["Static Peck", 10, "A tiny electric jolt"],
+    ["Spark Dash", 14, "A fast electric dash"],
+    ["Thunder Ring", 18, "A ring of lightning"],
+    ["Volt Crash", 24, "A powerful electric strike"],
+  ],
+  Ghost: [
+    ["Spooky Tap", 9, "A ghostly touch"],
+    ["Mist Veil", 13, "A confusing mist"],
+    ["Night Howl", 18, "A chilling wave"],
+    ["Phantom Pulse", 23, "A ghostly pulse"],
+  ],
+  Rock: [
+    ["Pebble Toss", 10, "A flying pebble"],
+    ["Rock Bash", 14, "A heavy bash"],
+    ["Stone Roll", 18, "A rolling attack"],
+    ["Quake Break", 23, "A ground-shaking strike"],
+  ],
+  Fighting: [
+    ["Quick Jab", 10, "A fast close-range strike"],
+    ["Roundhouse", 14, "A spinning kick"],
+    ["Combo Rush", 19, "A rapid combo"],
+    ["Meteor Kick", 24, "A heavy finishing kick"],
+  ],
+  Steel: [
+    ["Iron Tap", 10, "A firm metal strike"],
+    ["Press Slam", 14, "A heavy pressing blow"],
+    ["Steam Burst", 18, "A burst of hot steam"],
+    ["Royal Press", 24, "A mighty iron press"],
+  ],
+  Psychic: [
+    ["Number Pop", 10, "A floating number strikes"],
+    ["Angle Twist", 14, "A geometry trick"],
+    ["Mind Matrix", 19, "A mental energy wave"],
+    ["Formula Force", 24, "A powerful equation blast"],
+  ],
+};
+let state = null,
+  activeScreen = "welcome",
+  battle = null,
+  selectedStarter = 0,
+  dialogueQueue = [],
+  dialogueDone = null,
+  toastTimer;
+function fresh() {
+  return {
+    username: "Trainer",
+    coins: 30,
+    tickets: 0,
+    region: 0,
+    x: 3,
+    y: 4,
+    party: [],
+    box: [],
+    active: 0,
+    cleared: [],
+    wins: 0,
+    encounters: 0,
+    missions: [],
+    flags: {},
+    collected: [],
+    caught: 0,
+    seenDex: [],
+    caughtDex: [],
+    potions: 3,
+  };
+}
+function safeStorageGet(key) {
+  try {
+    return window.localStorage.getItem(key);
+  } catch (e) {
+    console.warn("Storage unavailable:", e);
+    return null;
+  }
+}
+function safeStorageSet(key, value) {
+  try {
+    window.localStorage.setItem(key, value);
+    return true;
+  } catch (e) {
+    console.warn("Could not save progress:", e);
+    return false;
+  }
+}
+function safeStorageRemove(key) {
+  try {
+    window.localStorage.removeItem(key);
+  } catch (e) {
+    console.warn("Could not clear saved progress:", e);
+  }
+}
+function save() {
+  safeStorageSet(SAVE, JSON.stringify(state));
+  updateTop();
+}
+function load() {
+  try {
+    const x = JSON.parse(safeStorageGet(SAVE));
+    if (x && Array.isArray(x.party)) {
+      const s = { ...fresh(), ...x };
+      s.box = Array.isArray(s.box) ? s.box : [];
+      s.seenDex = Array.isArray(s.seenDex) ? s.seenDex : [];
+      s.caughtDex = Array.isArray(s.caughtDex) ? s.caughtDex : [];
+      [...s.party, ...s.box].forEach((m) => {
+        if (m?.name) {
+          s.seenDex.push(m.name);
+          s.caughtDex.push(m.name);
+        }
+      });
+      s.seenDex = [...new Set(s.seenDex)];
+      s.caughtDex = [...new Set(s.caughtDex)];
+      return s;
+    }
+  } catch (e) {
+    console.warn("Could not load saved progress:", e);
+  }
+  return fresh();
+}
+function updateTop() {
+  $("coins").textContent = state?.coins || 0;
+  $("tickets").textContent = state?.tickets || 0;
+}
+function screen(id) {
+  document
+    .querySelectorAll("main>.screen")
+    .forEach((x) => x.classList.add("hidden"));
+  $(id).classList.remove("hidden");
+  activeScreen = id;
+}
+function toast(s) {
+  const t = $("toast");
+  t.textContent = s;
+  t.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.add("hidden"), 2200);
+}
+function creatureCard(c, selectable = false, i = 0) {
+  return `<article class="starter-card ${selectable ? "selectable" : ""}" ${ selectable ? `data-starter="${i}"` : "" }><div class="creature-art ${ String(c.bg || "").endsWith("-bg") ? c.bg : typeBg(c.type) }">${creatureArt(c)}</div><h3>${c.name}</h3><span class="type ${String( c.type ).toLowerCase()}">${c.type} TYPE · LV. ${c.level || 5}</span><p>${ c.desc || "A wild Lafdamon ready to battle." }</p>${ selectable ? '<button class="primary choose-starter">Choose partner</button>' : `<p>❤️ ${c.hp}/${c.maxHp} HP · ⚔️ ${c.atk} ATK</p>` }</article>`;
+}
+function typeBg(t) {
+  return (
+    {
+      Fire: "fire-bg",
+      Grass: "grass-bg",
+      Water: "water-bg",
+      Electric: "water-bg",
+      Ghost: "grass-bg",
+      Rock: "fire-bg",
+      Fighting: "fire-bg",
+      Steel: "water-bg",
+      Psychic: "grass-bg",
+    }[t] || "water-bg"
+  );
+}
+function creatureArt(c) {
+  const starterSprites = {
+    Flambun: "assets/flambun.png",
+    Bushroot: "assets/bushroot.png",
+    Aquafin: "assets/aquafin.png",
+  };
+  if (starterSprites[c.name] && (c.stage || 0) === 0)
+    return `<img class="la
