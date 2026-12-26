@@ -1,0 +1,1028 @@
+[
+  {
+    "name": "Flambun",
+    "type": "Fire"
+  },
+  {
+    "name": "Bushroot",
+    "type": "Grass"
+  },
+  {
+    "name": "Aquafin",
+    "type": "Water"
+  },
+  {
+    "name": "Cindercub",
+    "type": "Fire"
+  },
+  {
+    "name": "Emberling",
+    "type": "Fire"
+  },
+  {
+    "name": "Scorchick",
+    "type": "Fire"
+  },
+  {
+    "name": "Blazetail",
+    "type": "Fire"
+  },
+  {
+    "name": "Flarekit",
+    "type": "Fire"
+  },
+  {
+    "name": "Ashpup",
+    "type": "Fire"
+  },
+  {
+    "name": "Torchimp",
+    "type": "Fire"
+  },
+  {
+    "name": "Mossbit",
+    "type": "Grass"
+  },
+  {
+    "name": "Twiggle",
+    "type": "Grass"
+  },
+  {
+    "name": "Leaflet",
+    "type": "Grass"
+  },
+  {
+    "name": "Thornip",
+    "type": "Grass"
+  },
+  {
+    "name": "Fernip",
+    "type": "Grass"
+  },
+  {
+    "name": "Acornox",
+    "type": "Grass"
+  },
+  {
+    "name": "Bloomlet",
+    "type": "Grass"
+  },
+  {
+    "name": "Bubblit",
+    "type": "Water"
+  },
+  {
+    "name": "Finnyx",
+    "type": "Water"
+  },
+  {
+    "name": "Driplet",
+    "type": "Water"
+  },
+  {
+    "name": "Coraloo",
+    "type": "Water"
+  },
+  {
+    "name": "Splashfin",
+    "type": "Water"
+  },
+  {
+    "name": "Shellyp",
+    "type": "Water"
+  },
+  {
+    "name": "Rilloo",
+    "type": "Water"
+  },
+  {
+    "name": "Voltiny",
+    "type": "Electric"
+  },
+  {
+    "name": "Zaplet",
+    "type": "Electric"
+  },
+  {
+    "name": "Coilbug",
+    "type": "Electric"
+  },
+  {
+    "name": "Zinglet",
+    "type": "Electric"
+  },
+  {
+    "name": "Ampup",
+    "type": "Electric"
+  },
+  {
+    "name": "Wispup",
+    "type": "Ghost"
+  },
+  {
+    "name": "Boolet",
+    "type": "Ghost"
+  },
+  {
+    "name": "Shadeling",
+    "type": "Ghost"
+  },
+  {
+    "name": "Hauntlet",
+    "type": "Ghost"
+  },
+  {
+    "name": "Phantip",
+    "type": "Ghost"
+  },
+  {
+    "name": "Pebblit",
+    "type": "Rock"
+  },
+  {
+    "name": "Craglet",
+    "type": "Rock"
+  },
+  {
+    "name": "Rumblet",
+    "type": "Rock"
+  },
+  {
+    "name": "Bouldo",
+    "type": "Rock"
+  },
+  {
+    "name": "Pebblisk",
+    "type": "Rock"
+  },
+  {
+    "name": "No-Man",
+    "type": "Ghost"
+  },
+  {
+    "name": "Ai-yush",
+    "type": "Fire"
+  },
+  {
+    "name": "Huh? Mad!",
+    "type": "Electric"
+  },
+  {
+    "name": "Huss Huss Un",
+    "type": "Rock"
+  },
+  {
+    "name": "Ow Kick",
+    "type": "Fighting"
+  },
+  {
+    "name": "FAHH-z",
+    "type": "Fire"
+  },
+  {
+    "name": "Gajar Badmosh",
+    "type": "Grass"
+  },
+  {
+    "name": "Ironman",
+    "type": "Steel"
+  },
+  {
+    "name": "MathsGuy",
+    "type": "Psychic"
+  },
+  {
+    "name": "Pyrohop",
+    "type": "Unknown"
+  },
+  {
+    "name": "Inferobun",
+    "type": "Unknown"
+  },
+  {
+    "name": "Thornbush",
+    "type": "Grass"
+  },
+  {
+    "name": "Treemonstr",
+    "type": "Unknown"
+  },
+  {
+    "name": "Aquazor",
+    "type": "Water"
+  },
+  {
+    "name": "Hydragon",
+    "type": "Unknown"
+  },
+  {
+    "name": "No-Maniac",
+    "type": "Ghost"
+  },
+  {
+    "name": "NullKnight",
+    "type": "Unknown"
+  },
+  {
+    "name": "Ayushift",
+    "type": "Fire"
+  },
+  {
+    "name": "Ayushura",
+    "type": "Unknown"
+  },
+  {
+    "name": "Huhazard",
+    "type": "Electric"
+  },
+  {
+    "name": "Madstorm",
+    "type": "Unknown"
+  },
+  {
+    "name": "Huss Hurrican",
+    "type": "Rock"
+  },
+  {
+    "name": "Husscalibur",
+    "type": "Unknown"
+  },
+  {
+    "name": "Kicklash",
+    "type": "Fighting"
+  },
+  {
+    "name": "Owstrike",
+    "type": "Unknown"
+  },
+  {
+    "name": "Fazzle",
+    "type": "Fire"
+  },
+  {
+    "name": "Fahrenox",
+    "type": "Unknown"
+  },
+  {
+    "name": "Gajarogue",
+    "type": "Grass"
+  },
+  {
+    "name": "Carrotron",
+    "type": "Unknown"
+  },
+  {
+    "name": "Pressman",
+    "type": "Steel"
+  },
+  {
+    "name": "Iron Maharaj",
+    "type": "Unknown"
+  },
+  {
+    "name": "Mathlete",
+    "type": "Psychic"
+  },
+  {
+    "name": "Mathmagus",
+    "type": "Unknown"
+  },
+  {
+    "name": "Cinderclaw",
+    "type": "Fire"
+  },
+  {
+    "name": "Pyrolynx",
+    "type": "Fire"
+  },
+  {
+    "name": "Mossling",
+    "type": "Fire"
+  },
+  {
+    "name": "Verdantaur",
+    "type": "Fire"
+  },
+  {
+    "name": "Bubblisk",
+    "type": "Fire"
+  },
+  {
+    "name": "Tsunamite",
+    "type": "Fire"
+  },
+  {
+    "name": "Voltiger",
+    "type": "Fire"
+  },
+  {
+    "name": "Thundrake",
+    "type": "Fire"
+  },
+  {
+    "name": "Wispirit",
+    "type": "Fire"
+  },
+  {
+    "name": "Phantasmor",
+    "type": "Fire"
+  },
+  {
+    "name": "Emberox",
+    "type": "Fire"
+  },
+  {
+    "name": "Scorchowl",
+    "type": "Fire"
+  },
+  {
+    "name": "Blazehound",
+    "type": "Fire"
+  },
+  {
+    "name": "Twigrove",
+    "type": "Fire"
+  },
+  {
+    "name": "Leaflare",
+    "type": "Fire"
+  },
+  {
+    "name": "Thornox",
+    "type": "Fire"
+  },
+  {
+    "name": "Finshark",
+    "type": "Fire"
+  },
+  {
+    "name": "Drizzilla",
+    "type": "Fire"
+  },
+  {
+    "name": "Coralord",
+    "type": "Fire"
+  },
+  {
+    "name": "Zapwing",
+    "type": "Fire"
+  },
+  {
+    "name": "Coilossus",
+    "type": "Fire"
+  },
+  {
+    "name": "Booquake",
+    "type": "Fire"
+  },
+  {
+    "name": "Shadefang",
+    "type": "Fire"
+  },
+  {
+    "name": "Pebblord",
+    "type": "Fire"
+  },
+  {
+    "name": "Cragoyle",
+    "type": "Fire"
+  },
+  {
+    "name": "Rumbleon",
+    "type": "Fire"
+  },
+  {
+    "name": "Flarelynx",
+    "type": "Fire"
+  },
+  {
+    "name": "Solarclaw",
+    "type": "Fire"
+  },
+  {
+    "name": "Ashhound",
+    "type": "Fire"
+  },
+  {
+    "name": "Volcanox",
+    "type": "Fire"
+  },
+  {
+    "name": "Torchilla",
+    "type": "Fire"
+  },
+  {
+    "name": "Magmajape",
+    "type": "Fire"
+  },
+  {
+    "name": "Fernox",
+    "type": "Fire"
+  },
+  {
+    "name": "Sylvabloom",
+    "type": "Fire"
+  },
+  {
+    "name": "Oakorn",
+    "type": "Fire"
+  },
+  {
+    "name": "Elderbark",
+    "type": "Fire"
+  },
+  {
+    "name": "Bloomora",
+    "type": "Fire"
+  },
+  {
+    "name": "Floraking",
+    "type": "Fire"
+  },
+  {
+    "name": "Splashray",
+    "type": "Fire"
+  },
+  {
+    "name": "Abyssail",
+    "type": "Fire"
+  },
+  {
+    "name": "Shelladon",
+    "type": "Fire"
+  },
+  {
+    "name": "Tortide",
+    "type": "Fire"
+  },
+  {
+    "name": "Rillodon",
+    "type": "Fire"
+  },
+  {
+    "name": "Riverex",
+    "type": "Fire"
+  },
+  {
+    "name": "Zingor",
+    "type": "Fire"
+  },
+  {
+    "name": "Voltusk",
+    "type": "Fire"
+  },
+  {
+    "name": "Ampwolf",
+    "type": "Fire"
+  },
+  {
+    "name": "Overvolt",
+    "type": "Fire"
+  },
+  {
+    "name": "Hauntusk",
+    "type": "Fire"
+  },
+  {
+    "name": "Dreadwisp",
+    "type": "Fire"
+  },
+  {
+    "name": "Phantusk",
+    "type": "Fire"
+  },
+  {
+    "name": "Spectragon",
+    "type": "Fire"
+  },
+  {
+    "name": "Boulderox",
+    "type": "Fire"
+  },
+  {
+    "name": "Mountainox",
+    "type": "Fire"
+  },
+  {
+    "name": "Titanolith",
+    "type": "Fire"
+  },
+  {
+    "name": "Prismanta",
+    "type": "Psychic"
+  }
+]
+[
+  {
+    "name": "Flambun",
+    "type": "Fire"
+  },
+  {
+    "name": "Bushroot",
+    "type": "Grass"
+  },
+  {
+    "name": "Aquafin",
+    "type": "Water"
+  },
+  {
+    "name": "Cindercub",
+    "type": "Fire"
+  },
+  {
+    "name": "Emberling",
+    "type": "Fire"
+  },
+  {
+    "name": "Scorchick",
+    "type": "Fire"
+  },
+  {
+    "name": "Blazetail",
+    "type": "Fire"
+  },
+  {
+    "name": "Flarekit",
+    "type": "Fire"
+  },
+  {
+    "name": "Ashpup",
+    "type": "Fire"
+  },
+  {
+    "name": "Torchimp",
+    "type": "Fire"
+  },
+  {
+    "name": "Mossbit",
+    "type": "Grass"
+  },
+  {
+    "name": "Twiggle",
+    "type": "Grass"
+  },
+  {
+    "name": "Leaflet",
+    "type": "Grass"
+  },
+  {
+    "name": "Thornip",
+    "type": "Grass"
+  },
+  {
+    "name": "Fernip",
+    "type": "Grass"
+  },
+  {
+    "name": "Acornox",
+    "type": "Grass"
+  },
+  {
+    "name": "Bloomlet",
+    "type": "Grass"
+  },
+  {
+    "name": "Bubblit",
+    "type": "Water"
+  },
+  {
+    "name": "Finnyx",
+    "type": "Water"
+  },
+  {
+    "name": "Driplet",
+    "type": "Water"
+  },
+  {
+    "name": "Coraloo",
+    "type": "Water"
+  },
+  {
+    "name": "Splashfin",
+    "type": "Water"
+  },
+  {
+    "name": "Shellyp",
+    "type": "Water"
+  },
+  {
+    "name": "Rilloo",
+    "type": "Water"
+  },
+  {
+    "name": "Voltiny",
+    "type": "Electric"
+  },
+  {
+    "name": "Zaplet",
+    "type": "Electric"
+  },
+  {
+    "name": "Coilbug",
+    "type": "Electric"
+  },
+  {
+    "name": "Zinglet",
+    "type": "Electric"
+  },
+  {
+    "name": "Ampup",
+    "type": "Electric"
+  },
+  {
+    "name": "Wispup",
+    "type": "Ghost"
+  },
+  {
+    "name": "Boolet",
+    "type": "Ghost"
+  },
+  {
+    "name": "Shadeling",
+    "type": "Ghost"
+  },
+  {
+    "name": "Hauntlet",
+    "type": "Ghost"
+  },
+  {
+    "name": "Phantip",
+    "type": "Ghost"
+  },
+  {
+    "name": "Pebblit",
+    "type": "Rock"
+  },
+  {
+    "name": "Craglet",
+    "type": "Rock"
+  },
+  {
+    "name": "Rumblet",
+    "type": "Rock"
+  },
+  {
+    "name": "Bouldo",
+    "type": "Rock"
+  },
+  {
+    "name": "Pebblisk",
+    "type": "Rock"
+  },
+  {
+    "name": "No-Man",
+    "type": "Ghost"
+  },
+  {
+    "name": "Ai-yush",
+    "type": "Fire"
+  },
+  {
+    "name": "Huh? Mad!",
+    "type": "Electric"
+  },
+  {
+    "name": "Huss Huss Un",
+    "type": "Rock"
+  },
+  {
+    "name": "Ow Kick",
+    "type": "Fighting"
+  },
+  {
+    "name": "FAHH-z",
+    "type": "Fire"
+  },
+  {
+    "name": "Gajar Badmosh",
+    "type": "Grass"
+  },
+  {
+    "name": "Ironman",
+    "type": "Steel"
+  },
+  {
+    "name": "MathsGuy",
+    "type": "Psychic"
+  },
+  {
+    "name": "Pyrohop",
+    "type": "Unknown"
+  },
+  {
+    "name": "Inferobun",
+    "type": "Unknown"
+  },
+  {
+    "name": "Thornbush",
+    "type": "Grass"
+  },
+  {
+    "name": "Treemonstr",
+    "type": "Unknown"
+  },
+  {
+    "name": "Aquazor",
+    "type": "Water"
+  },
+  {
+    "name": "Hydragon",
+    "type": "Unknown"
+  },
+  {
+    "name": "No-Maniac",
+    "type": "Ghost"
+  },
+  {
+    "name": "NullKnight",
+    "type": "Unknown"
+  },
+  {
+    "name": "Ayushift",
+    "type": "Fire"
+  },
+  {
+    "name": "Ayushura",
+    "type": "Unknown"
+  },
+  {
+    "name": "Huhazard",
+    "type": "Electric"
+  },
+  {
+    "name": "Madstorm",
+    "type": "Unknown"
+  },
+  {
+    "name": "Huss Hurrican",
+    "type": "Rock"
+  },
+  {
+    "name": "Husscalibur",
+    "type": "Unknown"
+  },
+  {
+    "name": "Kicklash",
+    "type": "Fighting"
+  },
+  {
+    "name": "Owstrike",
+    "type": "Unknown"
+  },
+  {
+    "name": "Fazzle",
+    "type": "Fire"
+  },
+  {
+    "name": "Fahrenox",
+    "type": "Unknown"
+  },
+  {
+    "name": "Gajarogue",
+    "type": "Grass"
+  },
+  {
+    "name": "Carrotron",
+    "type": "Unknown"
+  },
+  {
+    "name": "Pressman",
+    "type": "Steel"
+  },
+  {
+    "name": "Iron Maharaj",
+    "type": "Unknown"
+  },
+  {
+    "name": "Mathlete",
+    "type": "Psychic"
+  },
+  {
+    "name": "Mathmagus",
+    "type": "Unknown"
+  },
+  {
+    "name": "Cinderclaw",
+    "type": "Fire"
+  },
+  {
+    "name": "Pyrolynx",
+    "type": "Fire"
+  },
+  {
+    "name": "Mossling",
+    "type": "Fire"
+  },
+  {
+    "name": "Verdantaur",
+    "type": "Fire"
+  },
+  {
+    "name": "Bubblisk",
+    "type": "Fire"
+  },
+  {
+    "name": "Tsunamite",
+    "type": "Fire"
+  },
+  {
+    "name": "Voltiger",
+    "type": "Fire"
+  },
+  {
+    "name": "Thundrake",
+    "type": "Fire"
+  },
+  {
+    "name": "Wispirit",
+    "type": "Fire"
+  },
+  {
+    "name": "Phantasmor",
+    "type": "Fire"
+  },
+  {
+    "name": "Emberox",
+    "type": "Fire"
+  },
+  {
+    "name": "Scorchowl",
+    "type": "Fire"
+  },
+  {
+    "name": "Blazehound",
+    "type": "Fire"
+  },
+  {
+    "name": "Twigrove",
+    "type": "Fire"
+  },
+  {
+    "name": "Leaflare",
+    "type": "Fire"
+  },
+  {
+    "name": "Thornox",
+    "type": "Fire"
+  },
+  {
+    "name": "Finshark",
+    "type": "Fire"
+  },
+  {
+    "name": "Drizzilla",
+    "type": "Fire"
+  },
+  {
+    "name": "Coralord",
+    "type": "Fire"
+  },
+  {
+    "name": "Zapwing",
+    "type": "Fire"
+  },
+  {
+    "name": "Coilossus",
+    "type": "Fire"
+  },
+  {
+    "name": "Booquake",
+    "type": "Fire"
+  },
+  {
+    "name": "Shadefang",
+    "type": "Fire"
+  },
+  {
+    "name": "Pebblord",
+    "type": "Fire"
+  },
+  {
+    "name": "Cragoyle",
+    "type": "Fire"
+  },
+  {
+    "name": "Rumbleon",
+    "type": "Fire"
+  },
+  {
+    "name": "Flarelynx",
+    "type": "Fire"
+  },
+  {
+    "name": "Solarclaw",
+    "type": "Fire"
+  },
+  {
+    "name": "Ashhound",
+    "type": "Fire"
+  },
+  {
+    "name": "Volcanox",
+    "type": "Fire"
+  },
+  {
+    "name": "Torchilla",
+    "type": "Fire"
+  },
+  {
+    "name": "Magmajape",
+    "type": "Fire"
+  },
+  {
+    "name": "Fernox",
+    "type": "Fire"
+  },
+  {
+    "name": "Sylvabloom",
+    "type": "Fire"
+  },
+  {
+    "name": "Oakorn",
+    "type": "Fire"
+  },
+  {
+    "name": "Elderbark",
+    "type": "Fire"
+  },
+  {
+    "name": "Bloomora",
+    "type": "Fire"
+  },
+  {
+    "name": "Floraking",
+    "type": "Fire"
+  },
+  {
+    "name": "Splashray",
+    "type": "Fire"
+  },
+  {
+    "name": "Abyssail",
+    "type": "Fire"
+  },
+  {
+    "name": "Shelladon",
+    "type": "Fire"
+  },
+  {
+    "name": "Tortide",
+    "type": "Fire"
+  },
+  {
+    "name": "Rillodon",
+    "type": "Fire"
+  },
+  {
+    "name": "Riverex",
+    "type": "Fire"
+  },
+  {
+    "name": "Zingor",
+    "type": "Fire"
+  },
+  {
+    "name": "Voltusk",
+    "type": "Fire"
+  },
+  {
+    "name": "Ampwolf",
+    "type": "Fire"
+  },
+  {
+    "name": "Overvolt",
+    "type": "Fire"
+  },
+  {
+    "name": "Hauntusk",
+    "type": "Fire"
+  },
+  {
+    "name": "Dreadwisp",
+    "type": "Fire"
+  },
+  {
+    "name": "Phantusk",
+    "type": "Fire"
+  },
+  {
+    "name": "Spectragon",
+    "type": "Fire"
+  },
+  {
+    "name": "Boulderox",
+    "type": "Fire"
+  },
+  {
+    "name": "Mountainox",
+    "type": "Fire"
+  },
+  {
+    "name": "Titanolith",
+    "type": "Fire"
+  },
+  {
+    "name": "Prismanta",
+    "type": "Psychic"
+  }
+]
